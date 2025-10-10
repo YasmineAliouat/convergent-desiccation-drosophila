@@ -1,5 +1,5 @@
 from ete4 import Tree
-from ete4.treeview import NodeStyle
+from ete4.treeview import NodeStyle, TextFace, CircleFace, TreeStyle
 
 
 def load_tree(tree_path):
@@ -101,7 +101,14 @@ def set_internal_node_styles(tree):
     return tree
 
 
-def process_phylo_tree(tree_path, phenotypes, colors):
+def add_phenotype_legend(tree_style, colors, legend_position=2):
+    for pheno, color in colors.items():
+        tree_style.legend.add_face(CircleFace(8, color), column=0)
+        tree_style.legend.add_face(TextFace(f" {pheno}", fsize=11), column=1)
+    tree_style.legend_position = legend_position
+
+
+def process_phylo_tree(tree_path, phenotypes, colors, display, export_path):
     """
     Fonction qui exécute le pipeline de preprocessing de l'arbre.
     """
@@ -112,4 +119,14 @@ def process_phylo_tree(tree_path, phenotypes, colors):
     t = standardize_leaf_names(t)
     t = annotate_leaves(t, phenotypes, colors)
     t = set_internal_node_styles(t)
+    # Optionnel, pour la légende
+    if display:
+        ts = TreeStyle()
+        add_phenotype_legend(ts, phenotypes, colors)
+        t.show(tree_style=ts)  # Affichage, facultatif, ouvre une fenêtre externe
+
+    # Pour l'écriture
+    if export_path:
+        t.write(outfile=export_path, props=["phenotype"])
+
     return t
