@@ -51,3 +51,30 @@ def standardize_leaf_names(tree):
         if leaf.name.endswith("*"):
             leaf.name = leaf.name.rstrip("*")
     return tree
+
+
+def filter_leaves_by_phenotype(species_to_leaf, phenotypes):
+    """
+    Filtre des feuilles par la présence d'un phénotype connu.
+    phenotypes est un dictionnaire ayant pour clé chaque espèce et en valeur le phénotype associé.
+    Si une espèce n'est pas présente dans le dictionnaire, alors elle n'a pas de phénotype connu (si le dictionnaire est correctement rempli)
+    Retourne un ensemble (liste non redondante)
+    """
+    return {
+        leaf_name
+        for base_name, leaf_name in species_to_leaf.items()
+        if base_name in phenotypes
+    }
+
+
+def process_phylo_tree(tree_path, phenotypes):
+    """
+    Fonction qui exécute le pipeline de preprocessing de l'arbre.
+    """
+    t = load_tree(tree_path)
+    species_to_leaf = map_species_to_leaf(t)
+    leaves_to_keep = filter_leaves_by_phenotype(species_to_leaf, phenotypes)
+    t = prune_tree(t, leaves_to_keep)
+    t = standardize_leaf_names(t)
+
+    return t
