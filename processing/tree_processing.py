@@ -31,3 +31,23 @@ def map_species_to_leaf(tree):
             ):  # Si jamais on rencontre plusieurs fois l'espèce, alors on va préférer la forme sans '*'
                 species_to_leaf[base_name] = leaf.name
     return species_to_leaf
+
+
+def prune_tree(tree, leaves_to_keep, preserve_branch_length=True):
+    """
+    Fonction d'élagage de l'arbre. Wrapper en cas de besoin de modifications.
+    Elague l'arbre de façon à ne garder que les feuilles d'intérêt.
+    """
+    tree.prune(leaves_to_keep, preserve_branch_length=preserve_branch_length)
+    return tree
+
+
+def standardize_leaf_names(tree):
+    """
+    Fonction d'uniformisation du nom des feuilles.
+    Pour toute feuille ayant conservé l'astérisque, on la supprime afin que la nomenclature de nos feuilles soit cohérente.
+    """
+    for leaf in tree:
+        if leaf.name.endswith("*"):
+            leaf.name = leaf.name.rstrip("*")
+    return tree
