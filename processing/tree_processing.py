@@ -1,4 +1,5 @@
 from ete4 import Tree
+from ete4.treeview import NodeStyle
 
 
 def load_tree(tree_path):
@@ -67,7 +68,40 @@ def filter_leaves_by_phenotype(species_to_leaf, phenotypes):
     }
 
 
-def process_phylo_tree(tree_path, phenotypes):
+def annotate_leaves(tree, phenotypes, colors):
+    """
+    Annotation des feuilles en ajoutant une propriété 'phenotype' correspondant à 'R' ou 's' (Resistant ou sensible)
+    colors est un dictionnaire de mapping des couleurs en fonction du phénotype.
+    """
+    for leaf in tree:
+        base_name = leaf.name
+        if base_name in phenotypes:
+            pheno = phenotypes[base_name]
+            c = colors.get(
+                pheno, "#000000"
+            )  # Si jamais on ne trouve pas d'entrée pour le phénotype (pas sensé arriver) alors on attribue la couleur noire, sinon la couleur renseignée
+            leaf.props["phenotype"] = pheno
+            nstyle = NodeStyle()
+            nstyle["fgcolor"] = c
+            nstyle["size"] = 8
+            leaf.set_style(nstyle)
+    return tree
+
+
+def set_internal_node_styles(tree):
+    """
+    Changement du style tes noeuds intermédiaires (non feuilles) qui peuvent être un obstacle à l'interprétation de l'arbre.
+    On rend ces noeuds noirs et plus petits.
+    """
+    for n in tree.traverse():
+        if not n.is_leaf:  # Si ce ne sont pas des feuilles
+            ns = n.img_style
+            ns["size"] = 2
+            ns["fgcolor"] = "black"
+    return tree
+
+
+def process_phylo_tree(tree_path, phenotypes, colors):
     """
     Fonction qui exécute le pipeline de preprocessing de l'arbre.
     """
@@ -76,5 +110,6 @@ def process_phylo_tree(tree_path, phenotypes):
     leaves_to_keep = filter_leaves_by_phenotype(species_to_leaf, phenotypes)
     t = prune_tree(t, leaves_to_keep)
     t = standardize_leaf_names(t)
-
+    t = annotate_leaves(t, phenotypes, colors)
+    t = set_internal_node_styles(t)
     return t
