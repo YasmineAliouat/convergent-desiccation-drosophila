@@ -1,5 +1,53 @@
 from ete4 import Tree
 from ete4.treeview import NodeStyle, TextFace, CircleFace, TreeStyle
+import argparse
+
+PHENOTYPES = {
+    "D.affinis": "s",
+    "D.americana": "R",
+    "D.ananassae": "s",
+    "D.arizonae": "R",
+    "D.athabasca": "R",
+    "D.azteca": "R",
+    "D.biarmipes": "R",
+    "D.bifasciata": "s",
+    "D.bipectinata": "s",
+    "D.busckii": "s",
+    "D.elegans": "R",
+    "D.erecta": "s",
+    "D.grimshawi": "s",
+    "D.hydei": "R",
+    "D.kikkawai": "R",
+    "D.lutescens": "R",
+    "D.madeirensis": "s",
+    "D.malerkotliana": "s",
+    "D.melanica": "R",
+    "D.melanogaster": "R",
+    "D.mercatorum_07": "s",
+    "D.mojavensis": "R",
+    "D.nasuta": "R",
+    "D.navojoa": "R",
+    "D.novamexicana": "R",
+    "D.obscura": "s",
+    "D.parabipectinata": "s",
+    "D.paulistorum": "s",
+    "D.persimilis": "R",
+    "D.pseudoananassae": "R",
+    "D.pseudoobscura": "R",
+    "D.pseudotakahashi": "s",
+    "D.serrata": "R",
+    "D.simulans": "R",
+    "D.subobscura": "s",
+    "D.suzukii": "R",
+    "D.takahashii": "s",
+    "D.virilis": "R",
+    "D.willistoni": "s",
+    "D.yakuba": "R",
+    "S.lebanonensis": "R",
+    "Z.indianus": "R",
+}
+
+COLORS = {"R": "#1f77b4", "s": "#d62728"}
 
 
 def load_tree(tree_path):
@@ -108,7 +156,7 @@ def add_phenotype_legend(tree_style, colors, legend_position=2):
     tree_style.legend_position = legend_position
 
 
-def process_phylo_tree(tree_path, phenotypes, colors, display, export_path):
+def process_phylo_tree(tree_path, phenotypes, colors, export_path, display):
     """
     Fonction qui exécute le pipeline de preprocessing de l'arbre.
     """
@@ -122,7 +170,7 @@ def process_phylo_tree(tree_path, phenotypes, colors, display, export_path):
     # Optionnel, pour la légende
     if display:
         ts = TreeStyle()
-        add_phenotype_legend(ts, phenotypes, colors)
+        add_phenotype_legend(ts, colors)
         t.show(tree_style=ts)  # Affichage, facultatif, ouvre une fenêtre externe
 
     # Pour l'écriture
@@ -130,3 +178,33 @@ def process_phylo_tree(tree_path, phenotypes, colors, display, export_path):
         t.write(outfile=export_path, props=["phenotype"])
 
     return t
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Pipeline de prétraitement/visualisation de l'arbre phylogénétique",
+        add_help=False,
+    )
+    parser.add_argument(
+        "-h", "--help", action="help", help="Affiche ce message d'aide et quitte."
+    )
+    parser.add_argument(
+        "-i", "--input", required=True, help="Arbre phylogénétique d'entrée (requis)."
+    )
+    parser.add_argument(
+        "-o",
+        "--output",
+        help="Chemin vers le fichier de sortie; si non spécifié, alors l'arbre ne sera pas exporté.",
+    )
+    parser.add_argument(
+        "--show-tree",
+        action="store_true",
+        help="Affichage de l'arbre après prétraitement.",
+    )
+
+    args = parser.parse_args()
+    process_phylo_tree(args.input, PHENOTYPES, COLORS, args.output, args.show_tree)
+
+
+if __name__ == "__main__":
+    main()
