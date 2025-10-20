@@ -50,14 +50,14 @@ PHENOTYPES = {
 COLORS = {"R": "#1f77b4", "s": "#d62728"}
 
 
-def load_tree(tree_path):
+def load_tree(tree_path: str) -> Tree:
     """
     Importe un arbre phylogénétique au format newick en un objet ete4.Tree
     """
     return Tree(open(tree_path))
 
 
-def map_species_to_leaf(tree):
+def map_species_to_leaf(tree: Tree) -> dict[str, str]:
     """
     Map chaque espèce avec le nom de la feuille correspondante. Plusieurs cas sont à prendre en compte :
         Pour une espèce, il peut exister deux versions. Une feuille '<espèce>' et/ou une feuille '<espèce>*'.
@@ -82,7 +82,7 @@ def map_species_to_leaf(tree):
     return species_to_leaf
 
 
-def prune_tree(tree, leaves_to_keep, preserve_branch_length=True):
+def prune_tree(tree: Tree, leaves_to_keep: set, preserve_branch_length=True) -> Tree:
     """
     Fonction d'élagage de l'arbre. Wrapper en cas de besoin de modifications.
     Elague l'arbre de façon à ne garder que les feuilles d'intérêt.
@@ -91,7 +91,7 @@ def prune_tree(tree, leaves_to_keep, preserve_branch_length=True):
     return tree
 
 
-def standardize_leaf_names(tree):
+def standardize_leaf_names(tree: Tree) -> Tree:
     """
     Fonction d'uniformisation du nom des feuilles.
     Pour toute feuille ayant conservé l'astérisque, on la supprime afin que la nomenclature de nos feuilles soit cohérente.
@@ -102,7 +102,9 @@ def standardize_leaf_names(tree):
     return tree
 
 
-def filter_leaves_by_phenotype(species_to_leaf, phenotypes):
+def filter_leaves_by_phenotype(
+    species_to_leaf: dict[str, str], phenotypes: dict[str, str]
+) -> set:
     """
     Filtre des feuilles par la présence d'un phénotype connu.
     phenotypes est un dictionnaire ayant pour clé chaque espèce et en valeur le phénotype associé.
@@ -116,7 +118,9 @@ def filter_leaves_by_phenotype(species_to_leaf, phenotypes):
     }
 
 
-def annotate_leaves(tree, phenotypes, colors):
+def annotate_leaves(
+    tree: Tree, phenotypes: dict[str, str], colors: dict[str, str]
+) -> Tree:
     """
     Annotation des feuilles en ajoutant une propriété 'phenotype' correspondant à 'R' ou 's' (Resistant ou sensible)
     colors est un dictionnaire de mapping des couleurs en fonction du phénotype.
@@ -136,7 +140,7 @@ def annotate_leaves(tree, phenotypes, colors):
     return tree
 
 
-def set_internal_node_styles(tree):
+def set_internal_node_styles(tree: Tree) -> Tree:
     """
     Changement du style tes noeuds intermédiaires (non feuilles) qui peuvent être un obstacle à l'interprétation de l'arbre.
     On rend ces noeuds noirs et plus petits.
@@ -149,14 +153,22 @@ def set_internal_node_styles(tree):
     return tree
 
 
-def add_phenotype_legend(tree_style, colors, legend_position=2):
+def add_phenotype_legend(
+    tree_style: TreeStyle, colors: dict[str, str], legend_position=2
+) -> None:
     for pheno, color in colors.items():
         tree_style.legend.add_face(CircleFace(8, color), column=0)
         tree_style.legend.add_face(TextFace(f" {pheno}", fsize=11), column=1)
     tree_style.legend_position = legend_position
 
 
-def process_phylo_tree(tree_path, phenotypes, colors, export_path, display):
+def process_phylo_tree(
+    tree_path: str,
+    phenotypes: dict[str, str],
+    colors: dict[str, str],
+    export_path: str,
+    display: bool,
+) -> Tree:
     """
     Fonction qui exécute le pipeline de preprocessing de l'arbre.
     """
@@ -180,7 +192,7 @@ def process_phylo_tree(tree_path, phenotypes, colors, export_path, display):
     return t
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(
         description="Pipeline de prétraitement/visualisation de l'arbre phylogénétique",
         add_help=False,
