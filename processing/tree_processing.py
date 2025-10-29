@@ -54,7 +54,31 @@ def load_tree(tree_path: str) -> Tree:
     """
     Importe un arbre phylogénétique au format newick en un objet ete4.Tree
     """
-    return Tree(open(tree_path))
+    return Tree(open(tree_path), parser=1)
+
+
+def load_phenotypes(file_path: str) -> dict[str, str]:
+    """
+    Importe un fichier tsv/csv en un dictionnaire.
+    """
+    ext = file_path.split(".")[-1]
+    dict = {}
+    with open(file_path) as f:
+        if ext in ["csv", "CSV"]:
+            for line in f:
+                item = line.strip().split(",")
+                if len(item) >= 2:
+                    dict[item[0]] = item[1]
+        elif ext in ["tsv", "TSV"]:
+            for line in f:
+                item = line.strip().split("\t")
+                if len(item) >= 2:
+                    dict[item[0]] = item[1]
+        else:
+            raise ValueError(
+                "The provided file must be either a TSV file or a CSV file."
+            )
+    return dict
 
 
 def map_species_to_leaf(tree: Tree) -> dict[str, str]:
@@ -125,18 +149,18 @@ def annotate_leaves(
     Annotation des feuilles en ajoutant une propriété 'phenotype' correspondant à 'R' ou 's' (Resistant ou sensible)
     colors est un dictionnaire de mapping des couleurs en fonction du phénotype.
     """
-    for leaf in tree:
-        base_name = leaf.name
+    for node in tree.traverse():
+        base_name = node.name
         if base_name in phenotypes:
             pheno = phenotypes[base_name]
             c = colors.get(
                 pheno, "#000000"
             )  # Si jamais on ne trouve pas d'entrée pour le phénotype (pas sensé arriver) alors on attribue la couleur noire, sinon la couleur renseignée
-            leaf.props["phenotype"] = pheno
+            node.props["phenotype"] = pheno
             nstyle = NodeStyle()
             nstyle["fgcolor"] = c
             nstyle["size"] = 8
-            leaf.set_style(nstyle)
+            node.set_style(nstyle)
     return tree
 
 
@@ -153,6 +177,21 @@ def set_internal_node_styles(tree: Tree) -> Tree:
     return tree
 
 
+def name_internal_nodes(tree: Tree) -> Tree:
+    """
+    Ajoute un nom unique à chacun des noeuds internes.
+    Cela est nécessaire pour pouvoir attribuer un phénotype à chacun des noeuds ancestraux.
+    """
+    tree.name = "Root"
+    tree.dist = 0.0
+    counter = 1
+    for node in tree.traverse("postorder"):
+        if not node.is_leaf:
+            node.name = f"Node{counter}"
+            counter += 1
+    return tree
+
+
 def add_phenotype_legend(
     tree_style: TreeStyle, colors: dict[str, str], legend_position=2
 ) -> None:
@@ -162,32 +201,56 @@ def add_phenotype_legend(
     tree_style.legend_position = legend_position
 
 
+def write_newick_with_internal_names(node):
+    """
+    Custom function to write a newick file. Current ete4 write method can not write names for internal nodes.
+    This proposed function writes a newick file containing automatically generated identifiers for each internal nodes while preserving the distance.
+    """
+    if node.is_leaf:
+        return f"{node.name}:{node.dist}"
+    else:
+        children = ",".join(
+            [write_newick_with_internal_names(child) for child in node.children]
+        )
+        label = node.name if node.name else ""
+        return f"({children}){label}:{node.dist}"
+
+
 def process_phylo_tree(
     tree_path: str,
-    phenotypes: dict[str, str],
+    phenotypes: str,
     colors: dict[str, str],
     export_path: str,
     display: bool,
+    annotate: bool,
 ) -> Tree:
     """
     Fonction qui exécute le pipeline de preprocessing de l'arbre.
     """
     t = load_tree(tree_path)
+    phenotypes = load_phenotypes(phenotypes)
     species_to_leaf = map_species_to_leaf(t)
     leaves_to_keep = filter_leaves_by_phenotype(species_to_leaf, phenotypes)
     t = prune_tree(t, leaves_to_keep)
     t = standardize_leaf_names(t)
-    t = annotate_leaves(t, phenotypes, colors)
-    t = set_internal_node_styles(t)
+    if annotate:
+        t = annotate_leaves(t, phenotypes, colors)
+    t = name_internal_nodes(t)
+    # t = set_internal_node_styles(t)
     # Optionnel, pour la légende
     if display:
         ts = TreeStyle()
         add_phenotype_legend(ts, colors)
         t.show(tree_style=ts)  # Affichage, facultatif, ouvre une fenêtre externe
 
+    for n in t.traverse():
+        print(n.name)
+
     # Pour l'écriture
     if export_path:
-        t.write(outfile=export_path, props=["phenotype"])
+        # t.write(outfile=export_path, props=["phenotype"])
+        with open(export_path, "w") as f:
+            f.write(write_newick_with_internal_names(t) + ";\n")
 
     return t
 
@@ -201,7 +264,13 @@ def main() -> None:
         "-h", "--help", action="help", help="Affiche ce message d'aide et quitte."
     )
     parser.add_argument(
-        "-i", "--input", required=True, help="Arbre phylogénétique d'entrée (requis)."
+        "-t", "--tree", required=True, help="Arbre phylogénétique d'entrée (requis)."
+    )
+    parser.add_argument(
+        "-p",
+        "--phenotypes",
+        required=True,
+        help="Fichier TSV ou CSV contenant le phénotype pour chacune des espèces (requis).",
     )
     parser.add_argument(
         "-o",
@@ -213,9 +282,16 @@ def main() -> None:
         action="store_true",
         help="Affichage de l'arbre après prétraitement.",
     )
+    parser.add_argument(
+        "--annotate",
+        action="store_true",
+        help="Annotation des feuilles de l'arbre avec le phénotype fourni.",
+    )
 
     args = parser.parse_args()
-    process_phylo_tree(args.input, PHENOTYPES, COLORS, args.output, args.show_tree)
+    process_phylo_tree(
+        args.tree, args.phenotypes, COLORS, args.output, args.show_tree, args.annotate
+    )
 
 
 if __name__ == "__main__":
