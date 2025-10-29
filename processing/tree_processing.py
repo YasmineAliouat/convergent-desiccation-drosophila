@@ -61,20 +61,22 @@ def load_phenotypes(file_path: str) -> dict[str, str]:
     """
     Importe un fichier tsv/csv en un dictionnaire.
     """
-    ext = file_path.split(".")[-1]
+    ext = file_path.split(".")[
+        -1
+    ]  # On récupère l'extension du fichier (particule après le point) afin de déterminer s'il s'agit d'un fichier CSV, TSV ou autre (non pris en charge)
     dict = {}
     with open(file_path) as f:
-        if ext in ["csv", "CSV"]:
+        if ext in ["csv", "CSV"]:  # S'il s'agit d'un fichier CSV
             for line in f:
-                item = line.strip().split(",")
+                item = line.strip().split(",")  # Split par des virgules
                 if len(item) >= 2:
                     dict[item[0]] = item[1]
-        elif ext in ["tsv", "TSV"]:
+        elif ext in ["tsv", "TSV"]:  # S'il s'agit d'un fichier TSV
             for line in f:
-                item = line.strip().split("\t")
+                item = line.strip().split("\t")  # Split par des tabulations
                 if len(item) >= 2:
                     dict[item[0]] = item[1]
-        else:
+        else:  # S'il s'agit d'un fichier ni CSV ni TSV
             raise ValueError(
                 "The provided file must be either a TSV file or a CSV file."
             )
@@ -182,12 +184,16 @@ def name_internal_nodes(tree: Tree) -> Tree:
     Ajoute un nom unique à chacun des noeuds internes.
     Cela est nécessaire pour pouvoir attribuer un phénotype à chacun des noeuds ancestraux.
     """
-    tree.name = "Root"
+    tree.name = (
+        "Root"  # Afin de compter la racine qui par défaut n'existe pas, on l'initialise
+    )
     tree.dist = 0.0
-    counter = 1
-    for node in tree.traverse("postorder"):
-        if not node.is_leaf:
-            node.name = f"Node{counter}"
+    counter = 1  # Compte pour les numéros de chaque noeud
+    for node in tree.traverse(
+        "postorder"
+    ):  # Postorder facultatif, mais cohérent avec l'ordre du fichier newick
+        if not node.is_leaf:  # Les feuilles sont déjà nommés
+            node.name = f"Node{counter}"  # Node + numéro de noeud
             counter += 1
     return tree
 
@@ -195,22 +201,26 @@ def name_internal_nodes(tree: Tree) -> Tree:
 def add_phenotype_legend(
     tree_style: TreeStyle, colors: dict[str, str], legend_position=2
 ) -> None:
+    """
+    On ajoute la légende pour la visualisation de l'arbre.
+    """
     for pheno, color in colors.items():
         tree_style.legend.add_face(CircleFace(8, color), column=0)
         tree_style.legend.add_face(TextFace(f" {pheno}", fsize=11), column=1)
     tree_style.legend_position = legend_position
 
 
-def write_newick_with_internal_names(node):
+def write_newick_with_internal_names(node) -> str:
     """
-    Custom function to write a newick file. Current ete4 write method can not write names for internal nodes.
-    This proposed function writes a newick file containing automatically generated identifiers for each internal nodes while preserving the distance.
+    Fonction d'écriture d'une arbre en fichier newick.
     """
     if node.is_leaf:
-        return f"{node.name}:{node.dist}"
+        return f"{node.name}:{node.dist}"  # Si le noeud est une feuille, alors elle n'a pas d'enfant
     else:
         children = ",".join(
-            [write_newick_with_internal_names(child) for child in node.children]
+            [
+                write_newick_with_internal_names(child) for child in node.children
+            ]  # On appelle récursivement la fonction pour les enfants
         )
         label = node.name if node.name else ""
         return f"({children}){label}:{node.dist}"
