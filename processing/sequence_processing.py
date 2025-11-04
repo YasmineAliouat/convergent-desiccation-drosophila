@@ -25,7 +25,7 @@ PHENOTYPES = {
     "D.mauritiana": "s",
     "D.melanica": "R",
     "D.melanogaster": "R",
-    "D.mercatorum_07": "s",
+    "D.mercatorum": "s",
     "D.mojavensis": "R",
     "D.nasuta": "R",
     "D.navojoa": "R",
@@ -69,7 +69,7 @@ ABREVIATIONS = {
 
 NICKNAMES = {
     "BDGP6":"melanogaster",
-    "me07rcatorum":"mercatorum_07",
+    "me07rcatorum":"mercatorum",
     "paulistrom":"paulistorum",
     "pstakahashi":"pseudotakahashi",
 }
@@ -100,8 +100,19 @@ def interExter(dicoA:dict, dicoB:dict):
     exter : noms présent uniquement dans l'un ou dans l'autre
     A permit la création des deux dictionnaires ABREVIATIONS et NICKANMES
     """
-    setdicoA = set(name[2:] for name in dicoA.keys()) # supression des "D." aux noms des espèces de PHENOTYPES
-    setdicoB = set(dicoB.keys()) 
+    setdicoA = set()
+    for name in dicoA.keys(): # supression des "D." aux noms des espèces
+        if name[1] == ".":
+            setdicoA.add(name[2:])
+        else:
+            setdicoA.add(name)
+    
+    setdicoB = set() 
+    for name in dicoB.keys():
+        if name[1] == ".":
+            setdicoB.add(name[2:])
+        else:
+            setdicoB.add(name)
     vraisetdicoB = set()
 
     for i in setdicoB:
@@ -152,10 +163,10 @@ def fileSequenceProcessing(file:str):
                     elif name[0] in "dD":
                         if name[1:] in ABREVIATIONS and ABREVIATIONS[name[1:]] not in intern_species: # si l'alignement est de source publique et que l'espèce de source interne n'est pas présente dans le fichier
                             flag = True
-                            new.write(line.replace(name[1:], ABREVIATIONS[name[1:]]))
-                        elif name[1:] not in intern_species:
+                            new.write(line.replace(name, ABREVIATIONS[name[1:]]))
+                        elif name[1:] not in intern_species and name[1:] in PHENOTYPES:
                             flag = True
-                            new.write(line)
+                            new.write(line.replace(name, name[1:]))
 
                     else: # si l'espèce trouvée n'est pas une espèce d'intérết
                         flag = False
