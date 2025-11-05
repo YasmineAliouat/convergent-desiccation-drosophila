@@ -19,6 +19,21 @@ def extract_species(files_xlsx:str)->dict:
 	species_pheno_dict = dict(zip(species_pheno_tab["Espèces "], species_pheno_tab["Dessication "]))
 	return species_pheno_dict
 
+def extract_id_species(directory:str)->list:
+	"""
+	extrait tout les noms d'espèces des fichiers
+	"""
+	all_files=os.listdir(directory)
+	id_species=[]
+	for file in all_files:
+		with open(f"{directory}/{file}") as fil:
+			for line in fil:
+				if line.startswith(">"):
+					line_space = line.split(" ")
+					line_underscore = line_space[0].split("_")
+					id_species.append(line_underscore[0][1:])
+	return id_species
+					
 def count_copy_for_one_family(files:str,species:list)-> dict :
 	"""
 	pour chaque fichier, crée un dictionnaire qui associe le nombre de copie de gène à chaque espèce
@@ -34,14 +49,14 @@ def count_copy_for_one_family(files:str,species:list)-> dict :
 					copy_count[my_species]+=1
 	return copy_count
 
-def table_count(directory:str,species_pheno:dict):
+def table_count(directory:str):
 	"""
 	crée un dictionnaire ayant pour clé le nom de l'espèce et pour valeur une 
 	liste avec le nombre de copie pour chaque famille de gène
 	Exemple:
 	{'guanche': [1, 0,...], 'obscura': [1, 0,...], 'Dmiranda': [2, 0,...], 'madeirensis': [3, 7,...]}
 	"""
-	species=list(species_pheno)
+	species=extract_id_species(directory)
 	dict_count={}
 	for specie in species:
 		dict_count[specie]=[]
