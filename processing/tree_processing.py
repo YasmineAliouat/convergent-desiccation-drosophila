@@ -149,7 +149,6 @@ def annotate_nodes(
     for node in tree.traverse():
         base_name = node.name
         if base_name in phenotypes:
-            print(f"Annotating {base_name} with {phenotypes[base_name]}")
             pheno = phenotypes[base_name]
             c = colors.get(
                 pheno, "#000000"
@@ -231,7 +230,6 @@ def standardize_species_name(name: str):
                 S.lebanonensis -> lebanonensis
     """
     if "." in name:
-        print(name)
         return name.split(".")[1].split("_")[0]
     return name
 
@@ -273,8 +271,6 @@ def process_phylo_tree(
     leaves_to_keep = {
         leaf for base, leaf in species_to_leaf.items() if base in species_to_keep
     }
-    print(species_to_leaf)
-    print(species_to_keep)
     t = prune_tree(t, leaves_to_keep)
     t = standardize_leaf_names(t)
 
