@@ -1,6 +1,7 @@
 from ete4 import Tree
 from ete4.treeview import NodeStyle, TextFace, CircleFace, TreeStyle
 import argparse
+import csv
 
 PHENOTYPES = {
     "D.affinis": "s",
@@ -66,6 +67,7 @@ def load_phenotypes(file_path: str) -> dict[str, str]:
     ]  # On récupère l'extension du fichier (particule après le point) afin de déterminer s'il s'agit d'un fichier CSV, TSV ou autre (non pris en charge)
     dict = {}
     with open(file_path) as f:
+        f.readline()
         if ext in ["csv", "CSV"]:  # S'il s'agit d'un fichier CSV
             for line in f:
                 item = line.strip().split(",")  # Split par des virgules
@@ -81,6 +83,25 @@ def load_phenotypes(file_path: str) -> dict[str, str]:
                 "The provided file must be either a TSV file or a CSV file."
             )
     return dict
+
+
+def load_species_list(file_path):
+    """
+    Récupère la liste des espèces d'un fichier CSV,TSV ou texte.
+    """
+    ext = file_path.split(".")[-1].lower()
+    species = set()
+    with open(file_path) as f:
+        if ext in ["csv", "tsv"]:
+            sep = "," if ext == "csv" else "\t"
+            for i, line in enumerate(f):
+                if i == 0:
+                    continue  # skip header
+                species.add(line.strip().split(sep)[0])
+        else:
+            for line in f:
+                species.add(line.strip())
+    return {s for s in species if s}
 
 
 def map_species_to_leaf(tree: Tree) -> dict[str, str]:
@@ -125,6 +146,9 @@ def standardize_leaf_names(tree: Tree) -> Tree:
     for leaf in tree:
         if leaf.name.endswith("*"):
             leaf.name = leaf.name.rstrip("*")
+        if "." in leaf.name:
+            leaf.name = leaf.name.split(".")[1]
+        leaf.name = leaf.name.split("_")[0]
     return tree
 
 
@@ -144,16 +168,32 @@ def filter_leaves_by_phenotype(
     }
 
 
-def annotate_leaves(
+def filter_leaves_by_set(species_to_leaf: dict[str, str], species_set: set[str]) -> set:
+    """
+    Filtre des feuilles par la présence dans un ensemble.
+    """
+    return {
+        leaf_name
+        for base_name, leaf_name in species_to_leaf.items()
+        if base_name in species_set
+    }
+
+
+def annotate_nodes(
     tree: Tree, phenotypes: dict[str, str], colors: dict[str, str]
 ) -> Tree:
     """
     Annotation des feuilles en ajoutant une propriété 'phenotype' correspondant à 'R' ou 's' (Resistant ou sensible)
     colors est un dictionnaire de mapping des couleurs en fonction du phénotype.
     """
+    phenotypes = {
+        standardize_species_name(species): pheno
+        for species, pheno in phenotypes.items()
+    }
     for node in tree.traverse():
         base_name = node.name
         if base_name in phenotypes:
+            print(f"Annotating {base_name} with {phenotypes[base_name]}")
             pheno = phenotypes[base_name]
             c = colors.get(
                 pheno, "#000000"
@@ -210,25 +250,48 @@ def add_phenotype_legend(
     tree_style.legend_position = legend_position
 
 
-def write_newick_with_internal_names(node) -> str:
+def write_newick(node, annotate=False):
     """
-    Fonction d'écriture d'une arbre en fichier newick.
+    Fonction récursive d'export d'un arbre
+    Si `annotate` est True alors on ajoute le phénotype (format nhx)
     """
+    annotation = ""
+    if annotate and hasattr(node, "props") and "phenotype" in node.props:
+        annotation = f"[&&NHX:phenotype={node.props['phenotype']}]"
+
+    # Leaf node
     if node.is_leaf:
-        return f"{node.name}:{node.dist}"  # Si le noeud est une feuille, alors elle n'a pas d'enfant
+        return f"{node.name}{annotation}:{node.dist}"
     else:
-        children = ",".join(
-            [
-                write_newick_with_internal_names(child) for child in node.children
-            ]  # On appelle récursivement la fonction pour les enfants
-        )
+        children = ",".join(write_newick(child, annotate) for child in node.children)
         label = node.name if node.name else ""
-        return f"({children}){label}:{node.dist}"
+        return f"({children}){label}{annotation}:{node.dist}"
+
+
+def standardize_species_name(name: str):
+    if "." in name:
+        print(name)
+        return name.split(".")[1].split("_")[0]
+    return name
+
+
+def standardize_csv(input_csv, output_csv):
+    with open(input_csv, newline="") as infile, open(
+        output_csv, "w", newline=""
+    ) as outfile:
+        reader = csv.reader(infile)
+        writer = csv.writer(outfile)
+        header = next(reader)
+        writer.writerow(header)
+        for row in reader:
+            if row:
+                row[0] = standardize_species_name(row[0])
+                writer.writerow(row)
 
 
 def process_phylo_tree(
     tree_path: str,
-    phenotypes: str,
+    phenotypes_path: str,
     colors: dict[str, str],
     export_path: str,
     display: bool,
@@ -237,14 +300,45 @@ def process_phylo_tree(
     """
     Fonction qui exécute le pipeline de preprocessing de l'arbre.
     """
+
     t = load_tree(tree_path)
-    phenotypes = load_phenotypes(phenotypes)
+    # Always use the first column of the phenotype file as the species list
+    species_to_keep = load_species_list(phenotypes_path)
     species_to_leaf = map_species_to_leaf(t)
-    leaves_to_keep = filter_leaves_by_phenotype(species_to_leaf, phenotypes)
+    leaves_to_keep = {
+        leaf for base, leaf in species_to_leaf.items() if base in species_to_keep
+    }
+    print(species_to_leaf)
+    print(species_to_keep)
+    t = prune_tree(t, leaves_to_keep)
+    t = standardize_leaf_names(t)
+
+    if annotate:
+        phenotypes = load_phenotypes(phenotypes_path)
+        t = annotate_nodes(t, phenotypes, colors)
+    t = name_internal_nodes(t)
+
+    if display:
+        ts = TreeStyle()
+        add_phenotype_legend(ts, colors)
+        t.show(tree_style=ts)
+
+    if export_path:
+        with open(export_path, "w") as f:
+            f.write(write_newick(t, annotate) + ";\n")
+        standardize_csv(phenotypes_path, f"standardized_phenotypes.csv")
+
+    return t
+
+    """
+    t = load_tree(tree_path)
+    phenotypes_dict = load_phenotypes(phenotypes)
+    species_to_leaf = map_species_to_leaf(t)
+    leaves_to_keep = filter_leaves_by_phenotype(species_to_leaf, phenotypes_dict)
     t = prune_tree(t, leaves_to_keep)
     t = standardize_leaf_names(t)
     if annotate:
-        t = annotate_leaves(t, phenotypes, colors)
+        t = annotate_nodes(t, phenotypes_dict, colors)
     t = name_internal_nodes(t)
     # t = set_internal_node_styles(t)
     # Optionnel, pour la légende
@@ -263,6 +357,7 @@ def process_phylo_tree(
             f.write(write_newick_with_internal_names(t) + ";\n")
 
     return t
+    """
 
 
 def main() -> None:
