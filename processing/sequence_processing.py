@@ -230,6 +230,7 @@ def sequenceProcessing(folder: str, csv: str):
         file = "/".join([folder, file])
         fileSequenceProcessing(file, species, filteredfolder)
 
+    speciesList(filteredfolder)
 
 def covering(file: str, csv: str):
     """
@@ -278,19 +279,24 @@ def tresholdPlot(folder: str, step):
     plt.show()
 
 
-def speciesList(file):
+def speciesList(folder:str):
     """
     Création d'un fichier contenant les noms des espèces présentent dans le fichier filtré
     """
-    filename = file.split("/")
-    if not os.path.exists("species_list"):
-        os.mkdir("species_list")
-
-    with open(f"species_list/list_{filename[-1]}", "w+") as new:
-        with open(file) as f:
-            for line in f:
-                if line[0] == ">":
-                    new.write(line[1:])
+    files = os.listdir(folder)
+    print(files)
+    foldername = folder.split("/")
+    if not os.path.exists(f"species_list_{foldername[-1]}"):
+        os.mkdir(f"species_list_{foldername[-1]}")
+    
+    for file in files:
+        with open(f"species_list_{foldername[-1]}/list_{file}", "w+") as new:
+            file = '/'.join([folder, file])
+            new.write() # Pour l'élagage de l'arbre qui skip le header
+            with open(file) as f:
+                for line in f:
+                    if line[0] == ">":
+                        new.write(line[1:])
 
 
 def main():
