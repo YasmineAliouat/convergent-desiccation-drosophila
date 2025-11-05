@@ -222,3 +222,17 @@ def tresholdPlot(folder:str, step):
     plt.xlabel("Seuil (%)")
     plt.ylabel("Nombre d'alignements")
     plt.show()
+
+def speciesList(file):
+    """
+    Création d'un fichier contenant les noms des espèces présentent dans le fichier filtré
+    """
+    filename = file.split("/")
+    if not os.path.exists("species_list"):
+        os.mkdir("species_list")
+    
+    with open(f"species_list/list_{filename[-1]}", "w+") as new:
+        with open(file) as f:
+            for line in f:
+                if line[0] == ">":
+                    new.write(line[1:])
