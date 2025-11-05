@@ -3,50 +3,6 @@ from ete4.treeview import NodeStyle, TextFace, CircleFace, TreeStyle
 import argparse
 import csv
 
-PHENOTYPES = {
-    "D.affinis": "s",
-    "D.americana": "R",
-    "D.ananassae": "s",
-    "D.arizonae": "R",
-    "D.athabasca": "R",
-    "D.azteca": "R",
-    "D.biarmipes": "R",
-    "D.bifasciata": "s",
-    "D.bipectinata": "s",
-    "D.busckii": "s",
-    "D.elegans": "R",
-    "D.erecta": "s",
-    "D.grimshawi": "s",
-    "D.hydei": "R",
-    "D.kikkawai": "R",
-    "D.lutescens": "R",
-    "D.madeirensis": "s",
-    "D.malerkotliana": "s",
-    "D.melanica": "R",
-    "D.melanogaster": "R",
-    "D.mercatorum_07": "s",
-    "D.mojavensis": "R",
-    "D.nasuta": "R",
-    "D.navojoa": "R",
-    "D.novamexicana": "R",
-    "D.obscura": "s",
-    "D.parabipectinata": "s",
-    "D.paulistorum": "s",
-    "D.persimilis": "R",
-    "D.pseudoananassae": "R",
-    "D.pseudoobscura": "R",
-    "D.pseudotakahashi": "s",
-    "D.serrata": "R",
-    "D.simulans": "R",
-    "D.subobscura": "s",
-    "D.suzukii": "R",
-    "D.takahashii": "s",
-    "D.virilis": "R",
-    "D.willistoni": "s",
-    "D.yakuba": "R",
-    "S.lebanonensis": "R",
-    "Z.indianus": "R",
-}
 
 COLORS = {"R": "#1f77b4", "s": "#d62728"}
 
@@ -269,6 +225,11 @@ def write_newick(node, annotate=False):
 
 
 def standardize_species_name(name: str):
+    """
+    Standardise le nom d'une espèce : on enlève le genre ainsi que les spécifications (ex:mercatorum_07)
+    Exemple :   D.mercatorum_O7 -> mercatorum
+                S.lebanonensis -> lebanonensis
+    """
     if "." in name:
         print(name)
         return name.split(".")[1].split("_")[0]
@@ -276,6 +237,10 @@ def standardize_species_name(name: str):
 
 
 def standardize_csv(input_csv, output_csv):
+    """
+    Standardise un fichier csv contenant des noms d'espèces.
+    Un nouveau fichier standardisé est crée temporairement.
+    """
     with open(input_csv, newline="") as infile, open(
         output_csv, "w", newline=""
     ) as outfile:
@@ -329,35 +294,6 @@ def process_phylo_tree(
         standardize_csv(phenotypes_path, f"standardized_phenotypes.csv")
 
     return t
-
-    """
-    t = load_tree(tree_path)
-    phenotypes_dict = load_phenotypes(phenotypes)
-    species_to_leaf = map_species_to_leaf(t)
-    leaves_to_keep = filter_leaves_by_phenotype(species_to_leaf, phenotypes_dict)
-    t = prune_tree(t, leaves_to_keep)
-    t = standardize_leaf_names(t)
-    if annotate:
-        t = annotate_nodes(t, phenotypes_dict, colors)
-    t = name_internal_nodes(t)
-    # t = set_internal_node_styles(t)
-    # Optionnel, pour la légende
-    if display:
-        ts = TreeStyle()
-        add_phenotype_legend(ts, colors)
-        t.show(tree_style=ts)  # Affichage, facultatif, ouvre une fenêtre externe
-
-    for n in t.traverse():
-        print(n.name)
-
-    # Pour l'écriture
-    if export_path:
-        # t.write(outfile=export_path, props=["phenotype"])
-        with open(export_path, "w") as f:
-            f.write(write_newick_with_internal_names(t) + ";\n")
-
-    return t
-    """
 
 
 def main() -> None:
