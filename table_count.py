@@ -28,12 +28,13 @@ def extract_id_species(directory:str)->list:
 	for file in all_files:
 		with open(f"{directory}/{file}") as fil:
 			for line in fil:
-				if line.startswith(">"):
+				if line.startswith(">"): #extrait les entêtes uniquement
 					line_space = line.split(" ")
 					line_underscore = line_space[0].split("_")
-					id_species.append(line_underscore[0][1:])
+					line_pipe=line_underscore[0].split("|")
+					id_species.append(line_pipe[0][1:]) #extrait le nom de l'espèce sans le ">"
 	return id_species
-					
+						
 def count_copy_for_one_family(files:str,species:list)-> dict :
 	"""
 	pour chaque fichier, crée un dictionnaire qui associe le nombre de copie de gène à chaque espèce
@@ -49,7 +50,18 @@ def count_copy_for_one_family(files:str,species:list)-> dict :
 					copy_count[my_species]+=1
 	return copy_count
 
-def table_count(directory:str):
+def from_dict_to_table(count_dict: dict, data_folder: str, tsv_table: str):
+    """
+    Fonction qui transforme le dictionnaire de comtage en tableau tsv
+    """
+    family_names = sorted([f.replace("_nuc","") for f in os.listdir(data_folder)]) #Récupérer les noms des familles de gènes sans le "nuc_"
+    data = pd.DataFrame.from_dict(count_dict, orient="index")
+    data.index.name= "Species"
+    data.columns=family_names
+    data.to_csv(tsv_table, sep="\t", index=True)
+    return tsv_table
+
+def table_count(directory:str,file_result:str):
 	"""
 	crée un dictionnaire ayant pour clé le nom de l'espèce et pour valeur une 
 	liste avec le nombre de copie pour chaque famille de gène
@@ -65,7 +77,7 @@ def table_count(directory:str):
 		copy_species=count_copy_for_one_family(f"{directory}/{fname}",species)
 		for specie_name in copy_species: #ajoute la valeur trouvée au dictionnaire final
 			dict_count[specie_name].append(copy_species[specie_name])
-	return dict_count
+	return from_dict_to_table(dict_count, directory,file_result)
 
 
 def count_by_pheno(directory:str,species_pheno:dict):
@@ -111,15 +123,4 @@ def check_name_species(directory:str,species_pheno:dict):
 						stranger_species.append(name)
 	return stranger_species
 
-def from_dict_to_table(count_dict: dict, data_folder: str, tsv_table: str):
-    """
-    Fonction qui transforme le dictionnaire de comtage en tableau tsv
-    """
-    family_names = sorted([f.replace("_nuc","") for f in os.listdir(data_folder)]) #Récupérer les noms des familles de gènes sans le "nuc_"
-    data = pd.DataFrame.from_dict(count_dict, orient="index")
-    data.index.name= "Species"
-    data.columns=family_names
-    data.to_csv(tsv_table, sep="\t", index=True)
-    return tsv_table
 
-from_dict_to_table(count_dict=count, data_folder="data_try", tsv_table="results.tsv")
