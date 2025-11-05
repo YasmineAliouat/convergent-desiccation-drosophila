@@ -261,6 +261,7 @@ def speciesList(folder:str):
     for file in files:
         with open(f"species_list_{foldername[-1]}/list_{file}", "w+") as new:
             file = '/'.join([folder, file])
+            new.write() # Pour l'élagage de l'arbre qui skip le header
             with open(file) as f:
                 for line in f:
                     if line[0] == ">":
