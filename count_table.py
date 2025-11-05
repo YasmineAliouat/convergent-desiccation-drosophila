@@ -71,4 +71,4 @@ def table_count(directory:str,file_result):
 	return from_dict_to_table(dict_count,directory, file_result)
 
 
-# pour créer le tableau de comptage, veuillez entrer : table_count(repertoire_contenant_les_données,fichier_résultat)
+
