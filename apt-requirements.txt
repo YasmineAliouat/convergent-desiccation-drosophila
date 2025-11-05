@@ -1,0 +1,8 @@
+libopenblas-dev
+build-essential
+gfortran
+python3-dev
+pkg-config
+libopenblas-dev
+liblapack-dev
+libxkbcommon-dev
