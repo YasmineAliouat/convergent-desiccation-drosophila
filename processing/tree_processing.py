@@ -259,6 +259,7 @@ def process_phylo_tree(
     export_path: str,
     display: bool,
     annotate: bool,
+    filter_by=None,
 ) -> Tree:
     """
     Fonction qui exécute le pipeline de preprocessing de l'arbre.
@@ -278,6 +279,11 @@ def process_phylo_tree(
         phenotypes = load_phenotypes(phenotypes_path)
         t = annotate_nodes(t, phenotypes, colors)
     t = name_internal_nodes(t)
+
+    if filter_by:
+        species_to_keep = load_species_list(filter_by)
+        print(species_to_keep)
+        t = prune_tree(t, species_to_keep)
 
     if display:
         ts = TreeStyle()
@@ -310,6 +316,11 @@ def main() -> None:
         help="Fichier TSV ou CSV contenant le phénotype pour chacune des espèces (requis).",
     )
     parser.add_argument(
+        "-f",
+        "--filter-by",
+        help="Fichier CSV/TSV/plain text contenant les espèces d'intérêt. L'arbre sera élagué pour ne contenir que les espèces d'intérêt.",
+    )
+    parser.add_argument(
         "-o",
         "--output",
         help="Chemin vers le fichier de sortie; si non spécifié, alors l'arbre ne sera pas exporté.",
@@ -327,7 +338,13 @@ def main() -> None:
 
     args = parser.parse_args()
     process_phylo_tree(
-        args.tree, args.phenotypes, COLORS, args.output, args.show_tree, args.annotate
+        args.tree,
+        args.phenotypes,
+        COLORS,
+        args.output,
+        args.show_tree,
+        args.annotate,
+        args.filter_by,
     )
 
 
