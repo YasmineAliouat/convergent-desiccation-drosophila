@@ -111,3 +111,15 @@ def check_name_species(directory:str,species_pheno:dict):
 						stranger_species.append(name)
 	return stranger_species
 
+def from_dict_to_table(count_dict: dict, data_folder: str, tsv_table: str):
+    """
+    Fonction qui transforme le dictionnaire de comtage en tableau tsv
+    """
+    family_names = sorted([f.replace("_nuc","") for f in os.listdir(data_folder)]) #Récupérer les noms des familles de gènes sans le "nuc_"
+    data = pd.DataFrame.from_dict(count_dict, orient="index")
+    data.index.name= "Species"
+    data.columns=family_names
+    data.to_csv(tsv_table, sep="\t", index=True)
+    return tsv_table
+
+from_dict_to_table(count_dict=count, data_folder="data_try", tsv_table="results.tsv")
