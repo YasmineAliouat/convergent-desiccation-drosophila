@@ -74,6 +74,23 @@ NICKNAMES = {
     "pstakahashi":"pseudotakahashi",
 }
 
+def csvToSpecies(csv:str, isheader=True):
+    """
+    Création d'une liste contenant les noms des espèces à partir d'un csv
+    """
+    with open(csv) as f:
+        species = []
+        if isheader:
+            f.readline()
+        for line in f:
+            line = line.strip().split(",")
+            name = line[0]
+            if name[1] == ".":
+                species.append(name[2:])
+            else:
+                species.append(name)
+        return species
+
 def occurence(folder):
     """
     Création d'un dictionnaire contenant les occurences des noms des espèces
@@ -132,17 +149,14 @@ def interExter(dicoA:dict, dicoB:dict):
     listExter = sorted(list(exter))
     print(f"inter = {inter} \n longueur inter = {len(inter)} \n exter = {listExter} \n longueur exter = {len(listExter)}")
 
-def fileSequenceProcessing(file:str):
+def fileSequenceProcessing(file:str, species:list, folder:str):
     """
     Création d'un nouveau fichier filtered
     Conservation des espèces d'intérêt
     Suppression des doublons d'espèce (sources interne priorisées)
     """
     filename = file.split("/")
-    if not os.path.exists("filtered_alignements"):
-        os.mkdir("filtered_alignements")
-    
-    with open(f"filtered_alignements/filtered_{filename[-1]}", "w+") as new:
+    with open(f"{folder}/filtered_{filename[-1]}", "w+") as new:
         with open(file) as f:
             intern_species = set() # création d'un set contenant les espèces internes présentent dans le fichier
             for line in f:
@@ -154,7 +168,7 @@ def fileSequenceProcessing(file:str):
             for line in f:
                 if line[0] == ">":
                     name = line[1:].strip()
-                    if name in {species[2:] for species in PHENOTYPES}: # si l'espèce est dans PHENOTYPES, ajout des lignes jusqu'à la prochaine espèce
+                    if name in species: # si l'espèce est dans PHENOTYPES, ajout des lignes jusqu'à la prochaine espèce
                         flag = True
                         new.write(line)
                     elif name in NICKNAMES:
@@ -164,7 +178,7 @@ def fileSequenceProcessing(file:str):
                         if name[1:] in ABREVIATIONS and ABREVIATIONS[name[1:]] not in intern_species: # si l'alignement est de source publique et que l'espèce de source interne n'est pas présente dans le fichier
                             flag = True
                             new.write(line.replace(name, ABREVIATIONS[name[1:]]))
-                        elif name[1:] not in intern_species and name[1:] in PHENOTYPES:
+                        elif name[1:] not in intern_species and name[1:] in species:
                             flag = True
                             new.write(line.replace(name, name[1:]))
 
@@ -173,25 +187,34 @@ def fileSequenceProcessing(file:str):
                 elif flag:
                     new.write(line)
 
-def sequenceProcessing(folder:str):
+def sequenceProcessing(folder:str, csv:str):
     """
     Création d'un dossier contenant les fichiers filtrés par fileSequenceProcessing() d'un dossier d'entré
     """
+    species = csvToSpecies(csv)
     files = os.listdir(folder)
+    foldername = folder.split("/")
+    csvname = csv.replace(".csv", "").split("/")
+    if not os.path.exists(f"filtered_{foldername[-1]}_{csvname[-1]}"): # si le dossier existe déjà, mise à jour avec les nouvelles données
+        os.mkdir(f"filtered_{foldername[-1]}_{csvname[-1]}")
+
+    filteredfolder = f"filtered_{foldername[-1]}_{csvname[-1]}"
+
     for file in files:
         file = '/'.join([folder, file])
-        fileSequenceProcessing(file)
+        fileSequenceProcessing(file, species, filteredfolder)
 
-def covering(file:str):
+def covering(file:str, csv:str):
     """
     Calcul de la proportion d'espèces d'intérêts présentent dans un fichier
     """
+    species = csvToSpecies(csv)
     with open(file) as f:
         occurence = 0
         for line in f:
             if line[0] == ">": # si la ligne correspond au nom d'une espèce
                 occurence+=1
-        return occurence/len(PHENOTYPES)
+        return occurence/len(species)
 
 def countTreshold(folder:str, treshold=0.5):
     """
