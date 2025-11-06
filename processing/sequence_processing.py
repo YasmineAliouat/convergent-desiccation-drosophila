@@ -232,12 +232,10 @@ def sequenceProcessing(folder: str, csv: str):
 
     speciesList(filteredfolder)
 
-
-def covering(file: str, csv: str):
+def covering(file:str, species):
     """
     Calcul de la proportion d'espèces d'intérêts présentent dans un fichier
     """
-    species = csvToSpecies(csv)
     with open(file) as f:
         occurence = 0
         for line in f:
@@ -245,18 +243,18 @@ def covering(file: str, csv: str):
                 occurence += 1
         return occurence / len(species)
 
-
-def countTreshold(folder: str, treshold=0.5):
+def countTreshold(folder:str, csv:str, treshold=0.5):
     """
     Calcul du nombre de fichiers ayant une proportion d'espèces d'intérêts supérieure ou égale
     à un seuil donné.
     """
+    species = csvToSpecies(csv)
     files = os.listdir(folder)
     count = 0
     for file in files:
-        file = "/".join([folder, file])
-        if covering(file) >= treshold:
-            count += 1
+        file = '/'.join([folder, file])
+        if covering(file, species)>=treshold:
+            count+=1
     return count
 
 
@@ -285,15 +283,14 @@ def speciesList(folder: str):
     Création d'un fichier contenant les noms des espèces présentent dans le fichier filtré
     """
     files = os.listdir(folder)
-    print(files)
     foldername = folder.split("/")
     if not os.path.exists(f"species_list_{foldername[-1]}"):
         os.mkdir(f"species_list_{foldername[-1]}")
 
     for file in files:
         with open(f"species_list_{foldername[-1]}/list_{file}", "w+") as new:
-            file = "/".join([folder, file])
-            new.write("")  # Pour l'élagage de l'arbre qui skip le header
+            file = '/'.join([folder, file])
+            new.write("") # Pour l'élagage de l'arbre qui skip le header
             with open(file) as f:
                 for line in f:
                     if line[0] == ">":
