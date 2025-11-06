@@ -2,7 +2,7 @@ from ete4 import Tree
 from ete4.treeview import NodeStyle, TextFace, CircleFace, TreeStyle
 import argparse
 import csv
-
+from ete4.parser.newick import dump
 
 COLORS = {"R": "#1f77b4", "s": "#d62728"}
 
@@ -259,17 +259,24 @@ def process_phylo_tree(
     export_path: str,
     display: bool,
     annotate: bool,
+    filter_by=None,
 ) -> Tree:
     """
     Fonction qui exécute le pipeline de preprocessing de l'arbre.
     """
 
     t = load_tree(tree_path)
+    all_leaves = set([leaf.name for leaf in t])
+    if "D.mercatorum_39*" in t:
+        leaves_to_keep = list(all_leaves - {"D.mercatorum_39*"})
+        t.prune(leaves_to_keep)
     # Always use the first column of the phenotype file as the species list
     species_to_keep = load_species_list(phenotypes_path)
     species_to_leaf = map_species_to_leaf(t)
     leaves_to_keep = {
-        leaf for base, leaf in species_to_leaf.items() if base in species_to_keep
+        leaf
+        for base, leaf in species_to_leaf.items()
+        if base.split("_")[0] in species_to_keep
     }
     t = prune_tree(t, leaves_to_keep)
     t = standardize_leaf_names(t)
@@ -279,6 +286,10 @@ def process_phylo_tree(
         t = annotate_nodes(t, phenotypes, colors)
     t = name_internal_nodes(t)
 
+    if filter_by:
+        species_to_keep = load_species_list(filter_by)
+        t = prune_tree(t, species_to_keep)
+
     if display:
         ts = TreeStyle()
         add_phenotype_legend(ts, colors)
@@ -286,7 +297,9 @@ def process_phylo_tree(
 
     if export_path:
         with open(export_path, "w") as f:
-            f.write(write_newick(t, annotate) + ";\n")
+            dump(t, f, props=["phenotype"], parser=3)
+        # f.write(write_newick(t, annotate) + ";\n")
+        # t.write(export_path, parser=1)
         standardize_csv(phenotypes_path, f"standardized_phenotypes.csv")
 
     return t
@@ -310,6 +323,11 @@ def main() -> None:
         help="Fichier TSV ou CSV contenant le phénotype pour chacune des espèces (requis).",
     )
     parser.add_argument(
+        "-f",
+        "--filter-by",
+        help="Fichier CSV/TSV/plain text contenant les espèces d'intérêt. L'arbre sera élagué pour ne contenir que les espèces d'intérêt.",
+    )
+    parser.add_argument(
         "-o",
         "--output",
         help="Chemin vers le fichier de sortie; si non spécifié, alors l'arbre ne sera pas exporté.",
@@ -327,7 +345,13 @@ def main() -> None:
 
     args = parser.parse_args()
     process_phylo_tree(
-        args.tree, args.phenotypes, COLORS, args.output, args.show_tree, args.annotate
+        args.tree,
+        args.phenotypes,
+        COLORS,
+        args.output,
+        args.show_tree,
+        args.annotate,
+        args.filter_by,
     )
 
 
