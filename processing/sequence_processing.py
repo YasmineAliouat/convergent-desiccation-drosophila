@@ -156,6 +156,7 @@ def fileSequenceProcessing(file:str, species:list, folder:str):
     Suppression des doublons d'espèce (sources interne priorisées)
     """
     filename = file.split("/")
+    
     with open(f"{folder}/filtered_{filename[-1]}", "w+") as new:
         with open(file) as f:
             intern_species = set() # création d'un set contenant les espèces internes présentent dans le fichier
@@ -168,9 +169,12 @@ def fileSequenceProcessing(file:str, species:list, folder:str):
             for line in f:
                 if line[0] == ">":
                     name = line[1:].strip()
-                    if name in species: # si l'espèce est dans PHENOTYPES, ajout des lignes jusqu'à la prochaine espèce
+                    if name in species: # si l'espèce est dans la liste des espèces d'intérêt, ajout des lignes jusqu'à la prochaine espèce
                         flag = True
                         new.write(line)
+                    elif name[0] in "SZ" and name[1:] in species: 
+                        flag = True
+                        new.write(line.replace(line[1], ""))
                     elif name in NICKNAMES:
                         flag = True
                         new.write(line.replace(name, NICKNAMES[name])) # remplacement du pseudonyme de l'espèce par le nom de l'espèce
@@ -181,6 +185,8 @@ def fileSequenceProcessing(file:str, species:list, folder:str):
                         elif name[1:] not in intern_species and name[1:] in species:
                             flag = True
                             new.write(line.replace(name, name[1:]))
+                        else: 
+                            flag = False
 
                     else: # si l'espèce trouvée n'est pas une espèce d'intérết
                         flag = False
@@ -192,6 +198,7 @@ def sequenceProcessing(folder:str, csv:str):
     Création d'un dossier contenant les fichiers filtrés par fileSequenceProcessing() d'un dossier d'entré
     """
     species = csvToSpecies(csv)
+    print(species)
     files = os.listdir(folder)
     foldername = folder.split("/")
     csvname = csv.replace(".csv", "").split("/")
