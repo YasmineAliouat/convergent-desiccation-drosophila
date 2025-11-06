@@ -273,8 +273,6 @@ def process_phylo_tree(
     # Always use the first column of the phenotype file as the species list
     species_to_keep = load_species_list(phenotypes_path)
     species_to_leaf = map_species_to_leaf(t)
-    print(species_to_leaf)
-    print(species_to_keep)
     leaves_to_keep = {
         leaf
         for base, leaf in species_to_leaf.items()
@@ -290,7 +288,6 @@ def process_phylo_tree(
 
     if filter_by:
         species_to_keep = load_species_list(filter_by)
-        print(species_to_keep)
         t = prune_tree(t, species_to_keep)
 
     if display:
