@@ -2,7 +2,7 @@ from ete4 import Tree
 from ete4.treeview import NodeStyle, TextFace, CircleFace, TreeStyle
 import argparse
 import csv
-
+from ete4.parser.newick import dump
 
 COLORS = {"R": "#1f77b4", "s": "#d62728"}
 
@@ -266,11 +266,19 @@ def process_phylo_tree(
     """
 
     t = load_tree(tree_path)
+    all_leaves = set([leaf.name for leaf in t])
+    if "D.mercatorum_39*" in t:
+        leaves_to_keep = list(all_leaves - {"D.mercatorum_39*"})
+        t.prune(leaves_to_keep)
     # Always use the first column of the phenotype file as the species list
     species_to_keep = load_species_list(phenotypes_path)
     species_to_leaf = map_species_to_leaf(t)
+    print(species_to_leaf)
+    print(species_to_keep)
     leaves_to_keep = {
-        leaf for base, leaf in species_to_leaf.items() if base in species_to_keep
+        leaf
+        for base, leaf in species_to_leaf.items()
+        if base.split("_")[0] in species_to_keep
     }
     t = prune_tree(t, leaves_to_keep)
     t = standardize_leaf_names(t)
@@ -292,7 +300,9 @@ def process_phylo_tree(
 
     if export_path:
         with open(export_path, "w") as f:
-            f.write(write_newick(t, annotate) + ";\n")
+            dump(t, f, props=["phenotype"], parser=3)
+        # f.write(write_newick(t, annotate) + ";\n")
+        # t.write(export_path, parser=1)
         standardize_csv(phenotypes_path, f"standardized_phenotypes.csv")
 
     return t

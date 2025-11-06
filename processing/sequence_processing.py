@@ -232,6 +232,7 @@ def sequenceProcessing(folder: str, csv: str):
 
     speciesList(filteredfolder)
 
+
 def covering(file: str, csv: str):
     """
     Calcul de la proportion d'espèces d'intérêts présentent dans un fichier
@@ -279,7 +280,7 @@ def tresholdPlot(folder: str, step):
     plt.show()
 
 
-def speciesList(folder:str):
+def speciesList(folder: str):
     """
     Création d'un fichier contenant les noms des espèces présentent dans le fichier filtré
     """
@@ -288,11 +289,11 @@ def speciesList(folder:str):
     foldername = folder.split("/")
     if not os.path.exists(f"species_list_{foldername[-1]}"):
         os.mkdir(f"species_list_{foldername[-1]}")
-    
+
     for file in files:
         with open(f"species_list_{foldername[-1]}/list_{file}", "w+") as new:
-            file = '/'.join([folder, file])
-            new.write() # Pour l'élagage de l'arbre qui skip le header
+            file = "/".join([folder, file])
+            new.write("")  # Pour l'élagage de l'arbre qui skip le header
             with open(file) as f:
                 for line in f:
                     if line[0] == ">":
