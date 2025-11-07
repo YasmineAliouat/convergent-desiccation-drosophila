@@ -12,10 +12,22 @@ if [ ! -d pruned_trees ]; then
   mkdir pruned_trees/
 fi
 
+if [ ! -d pelican_results ]; then
+  mkdir pelican_results/
+fi
+
+files_to_process=$(ls "$SEQUENCES" | wc -l)
+
 csv_no_ext=$(basename "$ESPECES" .csv)
 
 for file in "$SEQUENCES"/*; do
-  python processing/tree_processing.py -t asr_tree.nhx -p "asr_results.tsv" -f "species_list_filtered_${SEQUENCES}_${csv_no_ext}/list_filtered_${file##*/}" --annotate -o "pruned_trees/tree_${file##*/}"
+  file_no_ext=$(basename "$file" .fasta)
+  if [ ! -d "pelican_results/results_${file_no_ext}" ]; then
+    python processing/tree_processing.py -t asr_tree.nhx -p "asr_results.tsv" -f "species_list_filtered_${SEQUENCES}_${csv_no_ext}/list_filtered_${file##*/}" --annotate -o "pruned_trees/tree_${file##*/}"
+    pelican scan discrete --alignment "filtered_${SEQUENCES}_${csv_no_ext}/filtered_${file##*/}" --alphabet AA --tree "pruned_trees/tree_${file##*/}" -o "pelican_results/results_${file_no_ext}"
+    count=$(ls pelicant_results | wc -l)
+    echo "${count} / ${files_to_process}"
+  fi
 done
 
 
