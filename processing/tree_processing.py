@@ -139,7 +139,7 @@ def annotate_nodes(
     tree: Tree, phenotypes: dict[str, str], colors: dict[str, str]
 ) -> Tree:
     """
-    Annotation des feuilles en ajoutant une propriété 'phenotype' correspondant à 'R' ou 's' (Resistant ou sensible)
+    Annotation des feuilles en ajoutant une propriétéTrait' correspondant à 'R' ou 's' (Resistant ou sensible)
     colors est un dictionnaire de mapping des couleurs en fonction du phénotype.
     """
     phenotypes = {
@@ -153,7 +153,7 @@ def annotate_nodes(
             c = colors.get(
                 pheno, "#000000"
             )  # Si jamais on ne trouve pas d'entrée pour le phénotype (pas sensé arriver) alors on attribue la couleur noire, sinon la couleur renseignée
-            node.props["phenotype"] = pheno
+            node.props["Trait"] = pheno
             nstyle = NodeStyle()
             nstyle["fgcolor"] = c
             nstyle["size"] = 8
@@ -211,8 +211,8 @@ def write_newick(node, annotate=False):
     Si `annotate` est True alors on ajoute le phénotype (format nhx)
     """
     annotation = ""
-    if annotate and hasattr(node, "props") and "phenotype" in node.props:
-        annotation = f"[&&NHX:phenotype={node.props['phenotype']}]"
+    if annotate and hasattr(node, "props") and "Trait" in node.props:
+        annotation = f"[&&NHX:Trait={node.props['Trait']}]"
 
     # Leaf node
     if node.is_leaf:
@@ -297,7 +297,7 @@ def process_phylo_tree(
 
     if export_path:
         with open(export_path, "w") as f:
-            dump(t, f, props=["phenotype"], parser=3)
+            dump(t, f, props=["Trait"], parser=3)
         # f.write(write_newick(t, annotate) + ";\n")
         # t.write(export_path, parser=1)
         standardize_csv(phenotypes_path, f"standardized_phenotypes.csv")
