@@ -1,8 +1,26 @@
 #!/bin/bash
 
+if [[ $# -ne 3 ]]; then
+    echo "Usage: $0 <sequences_dir> <species_file.csv> <tree_file>"
+    exit 1
+fi
+
 SEQUENCES=$1
 ESPECES=$2
 TREE=$3
+
+if [[ ! -d "$SEQUENCES" ]]; then
+    echo "Error: Directory '$SEQUENCES' does not exist."
+    exit 2
+fi
+if [[ ! -f "$ESPECES" ]]; then
+    echo "Error: File '$ESPECES' does not exist."
+    exit 3
+fi
+if [[ ! -f "$TREE" ]]; then
+    echo "Error: File '$TREE' does not exist."
+    exit 4
+fi
 
 python processing/sequence_processing.py -s $SEQUENCES -e $ESPECES
 
