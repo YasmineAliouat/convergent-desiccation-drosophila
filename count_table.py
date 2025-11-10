@@ -12,26 +12,23 @@ def extract_id_species(directory:str)->list:
 		with open(f"{directory}/{file}") as fil:
 			for line in fil:
 				if line.startswith(">"): #extrait les entêtes uniquement
-					if line.startswith(">FB"):
-						line_space = line.split(" ")
-						contig_id=line_space[2]
-						contig_id=contig_id.split(":")
-						spe=contig_id[1]
-						species=spe.split("_")
-						id_species.append(species[0][1:0])
-					else : 
-						line_underscore = line.split("_")
-						line_pipe=line_underscore[0].split("|")
-						id_species.append(line_pipe[0][1:]) #extrait le nom de l'espèce sans le ">"
+					id_species.append(extract_species_name(line))
+						
 	return id_species
 
-def extract_species_name(line_file:str):
+def extract_species_name(line:str):
 	"""
 	extrait le nom de l'espèce de l'entête des séquences
 	"""
-	header=line_file.split("_")
-	species_name=header[0][1:] #récupère le nom de l'espèce et supprime le ">"
-	return species_name
+	if line.startswith(">FB"):
+		line_space = line.split(" ")
+		contig_id=line_space[2].split(":")
+		species=contig_id[1].split("_")
+		return species[0]
+	else : 
+		line_underscore = line.split("_")
+		species=line_underscore[0].split("|")
+		return species[0][1:] #retourne le nom de l'espèce sans le ">"
 
 def count_copy_for_one_family(files:str,species:list)-> dict :
 	"""
