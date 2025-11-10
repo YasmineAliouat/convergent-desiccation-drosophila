@@ -12,10 +12,17 @@ def extract_id_species(directory:str)->list:
 		with open(f"{directory}/{file}") as fil:
 			for line in fil:
 				if line.startswith(">"): #extrait les entêtes uniquement
-					line_space = line.split(" ")
-					line_underscore = line_space[0].split("_")
-					line_pipe=line_underscore[0].split("|")
-					id_species.append(line_pipe[0][1:]) #extrait le nom de l'espèce sans le ">"
+					if line.startswith(">FB"):
+						line_space = line.split(" ")
+						contig_id=line_space[2]
+						contig_id=contig_id.split(":")
+						spe=contig_id[1]
+						species=spe.split("_")
+						id_species.append(species[0][1:0])
+					else : 
+						line_underscore = line.split("_")
+						line_pipe=line_underscore[0].split("|")
+						id_species.append(line_pipe[0][1:]) #extrait le nom de l'espèce sans le ">"
 	return id_species
 
 def extract_species_name(line_file:str):
@@ -28,7 +35,7 @@ def extract_species_name(line_file:str):
 
 def count_copy_for_one_family(files:str,species:list)-> dict :
 	"""
-	pour chaque fichier, crée un dictionnaire qui associe le nombre de copie de gène à chaque espèce
+	crée un dictionnaire qui associe le nombre de copie de gène à chaque espèce
 	"""
 	copy_count={}
 	for specie in species:
