@@ -66,10 +66,25 @@ def filter_by_name (species_pheno:str, count_table:str, filtered_count_table:str
 	filtered_count.to_csv(filtered_count_table, sep="\t", index=False, header=True)
 
 def order_count(species_pheno:str,filtered_count_table:str,order_species_pheno:str):
-	count=pd.read_csv(filtered_count_table, sep="\t",header=0)
-	col_count=count.columns[0]
+	"""
+	"""
 
-	for row,raw in count.iterrows():
-		print(row)
+	count=pd.read_csv(filtered_count_table, sep="\t",header=0)
+	sp=pd.read_csv(species_pheno, sep="\t", header=None)
+	col_sp=sp.columns[0]
+	col_count=count.columns[0]
+	species_name=sp[col_sp].tolist()
+	rows=[]
+	for s in count[col_count]:
+		if s[0] not in "Dd":
+			name=clean_name(s,species_name)
+		else :
+			name=clean_name(s[1:],species_name)
+		for index,s2 in sp[col_sp].items():
+			if s2==name:
+				rows.append(sp.loc[index])
+	df=pd.DataFrame(rows,columns=sp.columns)
+	df.to_csv("order_species_pheno.tsv",sep="\t")
+
 
 
