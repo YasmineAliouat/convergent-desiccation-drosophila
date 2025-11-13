@@ -70,11 +70,12 @@ def table_count(directory:str,file_result):
 	all_files=os.listdir(directory)
 	for fname in all_files: #compte pour chaque fichier le nombre de copie qu'on trouve de chaque espèce
 		if os.path.isdir(f"{directory}/{fname}"):
+			print(f"Skipped {directory}/{fname} : Is a directory.")
+		else :
 			copy_species=count_copy_for_one_family(f"{directory}/{fname}",species)
 			for specie_name in copy_species: #ajoute la valeur trouvée au dictionnaire final
 				dict_count[specie_name].append(copy_species[specie_name])
-		else :
-			print(f"Skipped {directory}/{fname} : Is a directory.")
+
 	return from_dict_to_table(dict_count,directory, file_result)
 
 
