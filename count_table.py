@@ -1,14 +1,22 @@
 import os
 import pandas as pd
+import re
 
+def extract_number(name):
+    match = re.search(r"FAM(\d+)", name)
+    return int(match.group(1))
+
+
+sorted_files = sorted(all_files, key=extract_number)
 
 def extract_id_species(directory:str)->list:
 	"""
 	extrait tout les noms d'espèces des fichiers
 	"""
 	all_files=os.listdir(directory)
+	sorted_files = sorted(all_files, key=extract_number)
 	id_species=[]
-	for file in all_files:
+	for file in sorted_files:
 		with open(f"{directory}/{file}") as fil:
 			for line in fil:
 				if line.startswith(">"): #extrait les entêtes uniquement
