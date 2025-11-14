@@ -10,10 +10,11 @@ def presence_rate_hist(input_file:str):
 
     plt.figure(figsize=(8,5))
     plt.hist(presence_rate, bins=20, color='green', edgecolor='black')
-    plt.title("Taux de présence de génes dans les familles")
-    plt.xlabel("Proportion d'espèces contenant la famille")
-    plt.ylabel("Nombre de familles")
+    plt.title("Taux de présence de gènes dans les familles")
+    plt.xlabel("Proportion de familles")
+    plt.ylabel("Nombre d'espèces'")
     plt.grid(axis='y', linestyle='--', alpha=0.7)
+    print(presence_rate)
     plt.show()
 
 def simple_stats(input_file):
@@ -26,5 +27,5 @@ def simple_stats(input_file):
 
 
 
-presence_rate_hist("codes/results.tsv")
-simple_stats("codes/results.tsv")
+
+#simple_stats("codes/results.tsv")

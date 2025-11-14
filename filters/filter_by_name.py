@@ -83,8 +83,9 @@ def order_count(species_pheno:str,filtered_count_table:str,order_species_pheno:s
 		for index,s2 in sp[col_sp].items():
 			if s2==name:
 				rows.append(sp.loc[index])
-	df=pd.DataFrame(rows,columns=sp.columns)
-	df.to_csv("order_species_pheno.tsv",sep="\t")
+	df=pd.DataFrame(rows)
+	df.to_csv(order_species_pheno,sep="\t", index=False, header=False)
 
 
+#problème avec ce code : redondant, je vais prendre la première partie de mes codes et la mettre dans une fonction à part
 

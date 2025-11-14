@@ -9,8 +9,8 @@ def genes_presence_rate(input_file:str):
     family_names= header[1:]
     nb_species=len(data)
     presence_rate=[]
-
-    for box in range(len(data)):
+    print(data[2][1])
+    for box in range(nb_species):
         count=0
         for row in data:
             if int(row[box+1])>0:  #+1 comme la première colonne contient le nom des espèces
@@ -44,5 +44,5 @@ def filter_families(input_file:str, output_file:str, pourcentage: float):
     ftt.from_data_to_table(filtered_data, ["Species"]+selected_families, output_file)
     return selected_families
 
-filter_families("codes/results.tsv","bruh.tsv",0.9)
+#filter_families("codes/results.tsv","bruh.tsv",0.9)
 
