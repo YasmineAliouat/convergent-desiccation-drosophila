@@ -2,19 +2,12 @@ import os
 import pandas as pd
 import re
 
-def extract_number(name):
-    match = re.search(r"FAM(\d+)", name)
-    return int(match.group(1))
-
-
-sorted_files = sorted(all_files, key=extract_number)
-
 def extract_id_species(directory:str)->list:
 	"""
 	extrait tout les noms d'espèces des fichiers
 	"""
 	all_files=os.listdir(directory)
-	sorted_files = sorted(all_files, key=extract_number)
+	sorted_files = sorted(all_files)
 	id_species=[]
 	for file in sorted_files:
 		with open(f"{directory}/{file}") as fil:
@@ -53,11 +46,11 @@ def count_copy_for_one_family(files:str,species:list)-> dict :
 					copy_count[my_species]+=1
 	return copy_count
 
-def from_dict_to_table(count_dict: dict, data_folder: str, tsv_table: str):
+def from_dict_to_table(count_dict: dict, tsv_table: str, list_files:str):
     """
     Fonction qui transforme le dictionnaire de comtage en tableau tsv
     """
-    family_names = sorted([f.replace("_nuc","") for f in os.listdir(data_folder)]) #Récupérer les noms des familles de gènes sans le "nuc_"
+    family_names = [f.replace("_nuc","") for f in list_files] #Récupérer les noms des familles de gènes sans le "nuc_"
     data = pd.DataFrame.from_dict(count_dict, orient="index")
     data.index.name= "Species"
     data.columns=family_names
@@ -76,7 +69,8 @@ def table_count(directory:str,file_result):
 	for specie in species:
 		dict_count[specie]=[]
 	all_files=os.listdir(directory)
-	for fname in all_files: #compte pour chaque fichier le nombre de copie qu'on trouve de chaque espèce
+	sorted_files = sorted(all_files)
+	for fname in sorted_files: #compte pour chaque fichier le nombre de copie qu'on trouve de chaque espèce
 		if os.path.isdir(f"{directory}/{fname}"):
 			print(f"Skipped {directory}/{fname} : Is a directory.")
 		else :
@@ -84,7 +78,7 @@ def table_count(directory:str,file_result):
 			for specie_name in copy_species: #ajoute la valeur trouvée au dictionnaire final
 				dict_count[specie_name].append(copy_species[specie_name])
 
-	return from_dict_to_table(dict_count,directory, file_result)
+	return from_dict_to_table(dict_count, file_result,sorted_files)
 
 
 
