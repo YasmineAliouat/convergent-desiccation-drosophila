@@ -4,7 +4,9 @@ import matplotlib.pyplot as plt
 
 def species_per_family(count_table):
     """
-    Fonction qui retourne le nombre d'espèces dans le tableau,
+    Fonction qui retourne une liste de 0 à nombre total d'espèces dans le tableau de comptage
+    ainsi qu'une liste des pourcentages de famille contenant au moins x 
+    (x est entre 0 et nb_species) nombre d'espèces
     """
     table=pd.read_csv(count_table, sep="\t", header=0)
     table_data=table.drop(columns=["Species"])
@@ -21,6 +23,10 @@ def species_per_family(count_table):
     return nb_species, percentages
 
 def plot_hist(nb_species, percentages):
+    """
+    Fonction qui crée un bar plot représentant les pourcentages de familles contenant
+    x nombre d'espèces.
+    """
     plt.figure(figsize=(10,5))
     plt.bar(nb_species, percentages, width=0.8)
 
