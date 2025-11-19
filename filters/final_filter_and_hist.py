@@ -23,6 +23,10 @@ def species_per_family(count_table):
     return nb_species, percentages
 
 def filter_by_nb_species(count_table, filtered_table, min_species):
+    """
+    Fonction qui filtre le tableau de comptage selon 
+    un seuil de nombre d'espèces par famille.
+    """
     table=pd.read_csv(count_table, sep="\t", header=0)
     table_data=table.drop(columns=["Species"])
 
@@ -58,8 +62,8 @@ def main(do_plot=False):
         nb_species, percentages= species_per_family(count_table)
         plot_hist(nb_species,percentages)
     
-    filtered_table="filtered_by_40_nb_species.tsv"
-    min_species=40
+    min_species=30
+    filtered_table=f"filtered_by_{min_species}_nb_species.tsv"
     filter_by_nb_species(count_table, filtered_table, min_species)
 
 
