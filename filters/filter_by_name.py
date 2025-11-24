@@ -87,5 +87,35 @@ def order_count(species_pheno:str,filtered_count_table:str,order_species_pheno:s
 	df.to_csv(order_species_pheno,sep="\t", index=False, header=False)
 
 
-#problème avec ce code : redondant, je vais prendre la première partie de mes codes et la mettre dans une fonction à part
+#problème avec ces deux dernières fonction: redondant, je vais prendre la première partie de mes codes et la mettre dans une fonction à part
 
+
+def normalize_table_inplace(count_table: str, species_pheno: str, output_file: str):
+    """
+    Remplace les noms d'espèces par leur version normalisée
+    """
+
+    count = pd.read_csv(count_table, sep="\t", header=0)
+    sp = pd.read_csv(species_pheno, sep="\t", header=None)
+    species_list = sp[sp.columns[0]].tolist()
+
+    col = count.columns[0]  # colonne contenant les noms d'espèces
+
+    new_names = []
+    for name in count[col]:
+
+        if name[0] in "dDSZ":
+            name_clean = name[1:]
+        else:
+            name_clean = name
+
+        normalized = clean_name(name_clean, species_list)
+
+        new_names.append(normalized)
+
+    
+    count[col] = new_names 
+
+    count.to_csv(output_file, sep="\t", index=False)
+
+    return count
