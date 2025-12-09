@@ -59,7 +59,7 @@ def filter_by_name (species_pheno:str, count_table:str, filtered_count_table:str
 			d_species.append(s)
 	for ds in d_species : 
 		name_d=clean_name(ds[1:],species_name)
-		if name_d is not None : 
+		if name_d is not None and name_d not in keep_species: 
 			keep_species.add(ds)
 	filtered_count =count[count[col_count].isin(keep_species)]
 	filtered_count.columns = count.columns
@@ -90,7 +90,7 @@ def order_count(species_pheno:str,filtered_count_table:str,order_species_pheno:s
 #problème avec ces deux dernières fonction: redondant, je vais prendre la première partie de mes codes et la mettre dans une fonction à part
 
 
-def normalize_table_inplace(count_table: str, species_pheno: str, output_file: str):
+def normalize_table(count_table: str, species_pheno: str, output_file: str):
     """
     Remplace les noms d'espèces par leur version normalisée
     """
