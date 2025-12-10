@@ -24,7 +24,7 @@ fi
 
 python processing/sequence_processing.py -s $SEQUENCES -e $ESPECES
 
-python processing/tree_processing.py -t root_droso_MF_for_publication -p filtered_resistances_drosophiles.csv -o quanti_pruned.nwk --internal --annotate
+python processing/tree_processing.py -t $TREE -p $ESPECES -o quanti_pruned.nwk --internal --annotate
 
 Rscript processing/continuous_asr.R
 
