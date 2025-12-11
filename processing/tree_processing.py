@@ -23,7 +23,6 @@ def load_phenotypes(file_path: str) -> dict[str, str]:
     ]  # On récupère l'extension du fichier (particule après le point) afin de déterminer s'il s'agit d'un fichier CSV, TSV ou autre (non pris en charge)
     dict = {}
     with open(file_path) as f:
-        f.readline()
         if ext in ["csv", "CSV"]:  # S'il s'agit d'un fichier CSV
             for line in f:
                 item = line.strip().split(",")  # Split par des virgules
@@ -51,8 +50,6 @@ def load_species_list(file_path):
         if ext in ["csv", "tsv"]:
             sep = "," if ext == "csv" else "\t"
             for i, line in enumerate(f):
-                if i == 0:
-                    continue  # skip header
                 species.add(line.strip().split(sep)[0])
         else:
             for line in f:
@@ -136,7 +133,7 @@ def filter_leaves_by_set(species_to_leaf: dict[str, str], species_set: set[str])
 
 
 def annotate_nodes(
-    tree: Tree, phenotypes: dict[str, str], colors: dict[str, str]
+    tree: Tree, phenotypes: dict[str, str], colors: dict[str, str], internal: bool
 ) -> Tree:
     """
     Annotation des feuilles en ajoutant une propriétéTrait' correspondant à 'R' ou 's' (Resistant ou sensible)
@@ -146,7 +143,10 @@ def annotate_nodes(
         standardize_species_name(species): pheno
         for species, pheno in phenotypes.items()
     }
-    for node in tree.traverse():
+    iterator = tree
+    if internal:
+        iterator = tree.traverse()
+    for node in iterator:
         base_name = node.name
         if base_name in phenotypes:
             pheno = phenotypes[base_name]
@@ -244,8 +244,6 @@ def standardize_csv(input_csv, output_csv):
     ) as outfile:
         reader = csv.reader(infile)
         writer = csv.writer(outfile)
-        header = next(reader)
-        writer.writerow(header)
         for row in reader:
             if row:
                 row[0] = standardize_species_name(row[0])
@@ -259,6 +257,7 @@ def process_phylo_tree(
     export_path: str,
     display: bool,
     annotate: bool,
+    internal: bool,
     filter_by=None,
 ) -> Tree:
     """
@@ -283,8 +282,9 @@ def process_phylo_tree(
 
     if annotate:
         phenotypes = load_phenotypes(phenotypes_path)
-        t = annotate_nodes(t, phenotypes, colors)
-    t = name_internal_nodes(t)
+        t = annotate_nodes(t, phenotypes, colors, internal)
+    if internal:
+        t = name_internal_nodes(t)
 
     if filter_by:
         species_to_keep = load_species_list(filter_by)
@@ -294,10 +294,16 @@ def process_phylo_tree(
         ts = TreeStyle()
         add_phenotype_legend(ts, colors)
         t.show(tree_style=ts)
-
     if export_path:
         with open(export_path, "w") as f:
-            dump(t, f, props=["Trait"], parser=3)
+            if internal:
+                parser = 3
+            else:
+                parser = 1
+            if annotate:
+                dump(t, f, props=["Trait"], parser=parser)
+            else:
+                dump(t, f, parser=parser)
         # f.write(write_newick(t, annotate) + ";\n")
         # t.write(export_path, parser=1)
         standardize_csv(phenotypes_path, f"standardized_phenotypes.csv")
@@ -342,6 +348,11 @@ def main() -> None:
         action="store_true",
         help="Annotation des feuilles de l'arbre avec le phénotype fourni.",
     )
+    parser.add_argument(
+        "--internal",
+        action="store_true",
+        help="Ajout des noeuds intermédiaires à l'arbre.",
+    )
 
     args = parser.parse_args()
     process_phylo_tree(
@@ -351,6 +362,7 @@ def main() -> None:
         args.output,
         args.show_tree,
         args.annotate,
+        args.internal,
         args.filter_by,
     )
 
