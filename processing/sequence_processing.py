@@ -193,7 +193,7 @@ def fileSequenceProcessing(file: str, species: list, folder: str):
                     elif name[0] in "SZ" and name[1:] in species: 
                         flag = True
                         new.write(line.replace(line[1], ""))
-                    elif name in NICKNAMES:
+                    elif name in NICKNAMES and NICKNAMES[name] in species:
                         flag = True
                         new.write(
                             line.replace(name, NICKNAMES[name])
@@ -202,6 +202,7 @@ def fileSequenceProcessing(file: str, species: list, folder: str):
                         if (
                             name[1:] in ABREVIATIONS
                             and ABREVIATIONS[name[1:]] not in intern_species
+                            and ABREVIATIONS[name[1:]] in species
                         ):  # si l'alignement est de source publique et que l'espèce de source interne n'est pas présente dans le fichier
                             flag = True
                             new.write(line.replace(name, ABREVIATIONS[name[1:]]))
@@ -222,7 +223,6 @@ def sequenceProcessing(folder: str, csv: str):
     Création d'un dossier contenant les fichiers filtrés par fileSequenceProcessing() d'un dossier d'entré
     """
     species = csvToSpecies(csv)
-    print(species)
     files = os.listdir(folder)
     foldername = folder.split("/")
     csvname = csv.replace(".csv", "").split("/")
