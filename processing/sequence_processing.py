@@ -260,12 +260,12 @@ def countTreshold(folder:str, csv:str, treshold=0.5):
     count = 0
     for file in files:
         file = '/'.join([folder, file])
-        if covering(file, species)>=treshold:
+        if covering(file, species) >= treshold:
             count+=1
     return count
 
 
-def tresholdPlot(folder: str, step):
+def tresholdPlot(folder: str, step, species, title):
     """
     Barplot du nombre d'alignements ayant une proportion d'espèces d'intérêts supérieure
     à un seuil allant de 0 à 1 avec un pas donné en argument.
@@ -273,16 +273,16 @@ def tresholdPlot(folder: str, step):
     list = []
     height = range(0, 100, int(step * 100))
     for i in height:
-        list.append(countTreshold(folder, i / 100))
+        list.append(countTreshold(folder, species, i / 100))
 
     plt.bar(height, list, width=2)
     plt.title(
-        "Représentation du nombre d'alignements en fonction du seuil de couverture des espèces d'intérêts",
+        title,
         loc="center",
     )
     plt.xlabel("Seuil (%)")
     plt.ylabel("Nombre d'alignements")
-    plt.show()
+    plt.savefig(f"Figures/{title}.png")
 
 
 def speciesList(folder: str):
