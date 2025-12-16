@@ -1,71 +1,100 @@
-## Lire les fichiers
-counts <- read.table("count_table_normalised_filtered_20.tsv",
-                     h = TRUE,
-                     sep = "\t", stringsAsFactors = FALSE,
-                     row.names = 1
-) 
+args <- commandArgs(trailingOnly = TRUE)
 
-
-phenos <- read.table("species_pheno.tsv", sep = "\t", header = TRUE)
-
-# Réordonner counts selon l’ordre des espèces dans le fichier phenos
-counts <- counts[match(phenos$Species, rownames(counts)), ]
-
-# Vérifier que tout est aligné
-all(phenos$Species == rownames(counts))
-
-phenos <- factor(phenos$phenos)  
-
-### retirer les colonnes constantes
-colonnes_constantes <- names(counts)[sapply(counts, function(x) length(unique(x)) == 1)]
-cat("Colonnes ignorées (constantes) :", colonnes_constantes, "\n")
-
-counts <- counts[, !(colnames(counts) %in% colonnes_constantes)]  #On carde que les colonnes qui ne sont pas contantes
-
-families <- colnames(counts)  # pour qu'on puisse lié la p-value à la famille plus tard
-
-
-wilcox_by_col <- function(i) {
-  K <- counts[, i]
-  K_0 <- K[phenos=="s"]
-  K_1 <- K[phenos=="R"]
-  res.wilcox <- wilcox.test(K_0, K_1)$p.value
-  return(res.wilcox)
+# Vérifier les arguments
+if (length(args) < 3) {
+  stop("Usage: Rscript wilcoxon.R <counts_file> <phenos_file> <output_dir>\n")
 }
 
-## Test Wilcoxon
-pvals_wilcox <- sapply(seq_len(ncol(counts)), function(i) wilcox_by_col(i))
+counts_file <- args[1]
+phenos_file <- args[2]
+output_dir   <- args[3]
 
-pvals_df <- data.frame(Family = families, P_value = pvals_wilcox)
+# Créer le répertoire de sortie s'il n'existe pas
+dir.create(output_dir, showWarnings = FALSE, recursive = TRUE)
 
-# Correction FDR (Benjamini-Hochberg) 
-pvals_df$P_value_FDR <- p.adjust(pvals_df$P_value, method = "BH")
+# Lire les fichiers
+counts <- read.table(counts_file,
+                     h = TRUE, sep = "\t",
+                     stringsAsFactors = FALSE,
+                     row.names = 1)
+phenos <- read.table(phenos_file, sep = "\t", header = TRUE)
 
-# Trier par la p-value 
-pvals_df_sorted <- pvals_df[order(pvals_df$P_value), ]
+# Réordonner counts
+counts <- counts[match(phenos$Species, rownames(counts)), ]
 
-# Afficher les résultats triés
-head(pvals_df_sorted, 10)
+phenos <- factor(phenos$phenos)
 
-#################
-# Calcul du pourcentage de p-values significatives
-significant_pvals <- sum(pvals_df$P_value < 0.05)
-total_pvals <- length(pvals_df$P_value)
-percentage_significant <- (significant_pvals / total_pvals) * 100
+# Retirer colonnes constantes
+colonnes_constantes <- names(counts)[sapply(counts, function(x) length(unique(x)) == 1)]
+counts <- counts[, !(colnames(counts) %in% colonnes_constantes)]
 
-# Afficher le pourcentage de p-values significatives
-print(paste("Pourcentage de p-values significatives (< 0.05) :", percentage_significant, "%"))
+# Préparer tableau de résultats Wilcoxon
+wilcox_results <- data.frame(
+  Family  = colnames(counts),
+  p_value = NA
+)
 
-###################
-#Visualiser les p-values:
+# Boucle sur les familles
+for (i in seq_along(colnames(counts))) {
+  K <- counts[, i]
+  K_0 <- K[phenos == "s"]
+  K_1 <- K[phenos == "R"]
+  
+  test <- wilcox.test(K_0, K_1)
+  wilcox_results$p_value[i] <- test$p.value
+}
 
-# Afficher les p-values initiales avant l'ajustement
-summary(pvals_wilcox)
-hist(pvals_wilcox, main = "Distribution des p-values Wilcoxon", xlab = "p-value", ylab="Fréquence")
+# Ajustement et tri
+wilcox_results$p_value_FDR <- p.adjust(wilcox_results$p_value, method="BH")
+wilcox_results <- wilcox_results[order(wilcox_results$p_value), ]
 
-# Vérification des p-values ajustées après FDR
-summary(pvals_df$P_value_FDR)
+# Sauvegarde du tableau
+write.table(wilcox_results,
+            file = file.path(output_dir, "wilcox_results.tsv"),
+            sep = "\t", quote = FALSE, row.names = FALSE)
 
-# Visualiser les p-values ajustées
-hist(pvals_df$P_value_FDR, main = "Distribution des p-values ajustées (FDR)", xlab = "p-value ajustée", ylab = "Fréquence")
+# Histogrammes
+png(filename = file.path(output_dir, "hist_pvalues.png"),
+    width = 800, height = 600, res = 120)
 
+hist(
+  wilcox_results$p_value,
+  breaks = 30,
+  col = "grey",
+  border = "white",
+  main = "Distribution des p-values (test de Wilcoxon)",
+  xlab = "p-value",
+  ylab = "Nombre de familles",
+  xlim = c(0, 1)
+)
+
+# Ligne de seuil de significativité
+abline(v = 0.05, col = "red3", lwd = 2, lty = 2)
+
+# Zone significative (fond léger)
+rect(
+  xleft = 0, ybottom = 0,
+  xright = 0.05, ytop = par("usr")[4],
+  col = rgb(1, 0, 0, 0.08),
+  border = NA
+)
+
+legend(
+  "topright",
+  legend = c("p < 0.05 ", "Seuil α = 0.05"),
+  lwd = c(8, 2),
+  col = c(rgb(1, 0, 0, 0.3), "red3"),
+  lty = c(1, 2),
+  bty = "n"
+)
+
+dev.off()
+
+
+png(filename = file.path(output_dir, "hist_pvalues_ajusted.png"))
+hist(wilcox_results$p_value_FDR,
+     main = "Histogramme des p-values ajustées",
+     xlab = "p-value ajustée", ylab="Nombre de familles", col = "salmon")
+dev.off()
+
+cat("Analyse Wilcoxon terminée. Résultats dans:", output_dir, "\n")
