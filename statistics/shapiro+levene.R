@@ -1,17 +1,30 @@
+# Packages
 library(ggplot2)
 library(car)
 
-#Préparation des données
-phenos <- read.table("species_pheno.tsv",
-                     header = TRUE, sep = "\t", stringsAsFactors = FALSE)
-families <- read.table("count_table_normalised_filtered_20.tsv",
-                       header = TRUE, sep = "\t", stringsAsFactors = FALSE)
+# Vérifier les arguments
+args <- commandArgs(trailingOnly = TRUE)
+if(length(args) < 3) {
+  stop("Usage: Rscript shapiro+levene.R <families_file> <phenos_file> <output_dir>\n")
+}
+
+
+families_file <- args[1]
+phenos_file <- args[2]
+output_dir <- args[3]
+
+# Créer le dossier de sortie s'il n'existe pas
+dir.create(output_dir, showWarnings = FALSE, recursive = TRUE)
+
+# Préparation des données
+phenos <- read.table(phenos_file, header = TRUE, sep = "\t", stringsAsFactors = FALSE)
+families <- read.table(families_file, header = TRUE, sep = "\t", stringsAsFactors = FALSE)
 families <- families[match(phenos$Species, families$Species), ]
 y_pheno <- factor(phenos$phenos)
 fam_data <- families[, setdiff(colnames(families), "Species")]
 fam_data[] <- lapply(fam_data, as.numeric)
 
-#Comptage des catégories
+# Comptage des catégories
 familles_shapiro_non <- c()
 familles_levene_non <- c()
 familles_valide <- c()
@@ -40,11 +53,10 @@ df_plot <- data.frame(
             length(familles_shapiro_non))
 )
 df_plot$Percent <- df_plot$Count / total_fam * 100
-
-# Ordre des catégories
 df_plot$Category <- factor(df_plot$Category, levels=c("Passent les 2 tests", "Échouent Levene", "Échouent Shapiro"))
 
-ggplot(df_plot, aes(x=Category, y=Count, fill=Category)) +
+# Graphique ggplot
+p <- ggplot(df_plot, aes(x=Category, y=Count, fill=Category)) +
   geom_bar(stat="identity") +
   geom_text(aes(label=paste0(Count, " (", round(Percent,1), "%)")), vjust=-0.5) +
   theme_minimal() +
@@ -55,9 +67,7 @@ ggplot(df_plot, aes(x=Category, y=Count, fill=Category)) +
   theme(legend.position="none",
         plot.title = element_text(hjust = 0.5))
 
+# Sauvegarde
+ggsave(filename=file.path(output_dir, "summary_tests.png"), plot=p, width=8, height=6, dpi=120)
 
-
-
-
-
-
+cat("Graphique sauvegardé dans :", output_dir, "\n")
