@@ -40,11 +40,12 @@ def filter_by_nb_species(count_table, filtered_table, min_species):
 
 
 
-def plot_hist(nb_species, percentages):
+def plot_hist(count_table, output_png):
     """
     Fonction qui crée un bar plot représentant les pourcentages de familles contenant
     x nombre d'espèces.
     """
+    nb_species, percentages= species_per_family(count_table)
     plt.figure(figsize=(10,5))
     plt.bar(nb_species, percentages, width=0.8)
 
@@ -53,14 +54,14 @@ def plot_hist(nb_species, percentages):
     plt.title("Histogramme représentant le nombre d'espèces par famille")
 
     plt.tight_layout()
-    plt.show()
+    plt.savefig(output_png)
+    plt.close()
 
-def main(do_plot=False):
-    count_table="filtered_by_name.tsv"
+def main():
+    count_table="filters/filtered_names.tsv"
+    output_png="histogramme_nb_species"
 
-    if do_plot:
-        nb_species, percentages= species_per_family(count_table)
-        plot_hist(nb_species,percentages)
+    plot_hist(count_table, output_png)
     
     min_species=30
     filtered_table=f"filtered_by_{min_species}_nb_species.tsv"
