@@ -6,3 +6,5 @@ pkg-config
 libopenblas-dev
 liblapack-dev
 libxkbcommon-dev
+r-base
+littler
