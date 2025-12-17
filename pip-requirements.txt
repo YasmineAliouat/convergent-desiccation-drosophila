@@ -2,3 +2,4 @@ matplotlib
 ete4
 pastml
 PyQt6
+pandas

@@ -37,7 +37,7 @@ if [ $? -ne 0 ]; then
 fi
 
 # Annotation de l'arbre avec les résultats de l'ASR
-python processing/tree_processing.py -t pruned_tree.nwk -p asr_results.tsv -o asr_tree.nhx --annotate
+python processing/tree_processing.py -t pruned_tree.nwk -p asr_results.tsv -o asr_tree.nhx --annotate --internal
 if [ $? -ne 0 ]; then
     echo "Error: Annotation failed."
     exit 1
