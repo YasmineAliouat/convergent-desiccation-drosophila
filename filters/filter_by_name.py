@@ -41,8 +41,8 @@ def filter_by_name_and_normalised(species_pheno:str, count_table:str, filtered_c
 
 	"""
 	Création d'un nouveau fichier filtered
-    Conservation des espèces d'intérêt
-    Suppression des doublons d'espèce (sources internes priorisées)
+   	Conservation des espèces d'intérêt
+    	Suppression des doublons d'espèce (sources internes priorisées)
 	Normalisation des noms
 	"""
 	count=pd.read_csv(count_table, sep="\t",header=0)
@@ -52,7 +52,7 @@ def filter_by_name_and_normalised(species_pheno:str, count_table:str, filtered_c
 	species_name=species_pheno[col_pheno].tolist() # liste avec tout les noms d'espèces pour lesquels on dispose d'un phénotype
 	keep_species=set()
 	new_names=[]
-	prefix_flag=[] # pour savoir si l'espère venait d'un préfixe
+	prefix_flag=[] # pour savoir si l'espère avait d'un préfixe D
 	# normalisation
 	new_names=[]
 	for s in count[col_count]:

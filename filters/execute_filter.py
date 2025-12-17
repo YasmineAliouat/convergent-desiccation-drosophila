@@ -4,10 +4,10 @@ from final_filter_and_hist import *
 
 
 def main():
-    parser=argparse.ArgumentParser(description="Exécution des filtres sur le tebleau de comptage")
+    parser=argparse.ArgumentParser(description="Exécution des filtres sur le tableau de comptage")
 
     # fichiers d'entrée
-    parser.add_argument("--phenotypes", "-p", required=True, help="Fichier TSV contenat les phenotypes des espèces")
+    parser.add_argument("--phenotypes", "-p", required=True, help="Fichier TSV contenant les phénotypes des espèces")
     parser.add_argument("--count_table", "-c", required=True, help="Tableau de comptage")
     
     # paramètres

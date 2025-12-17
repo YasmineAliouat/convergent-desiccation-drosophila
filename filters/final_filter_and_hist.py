@@ -11,8 +11,8 @@ def species_per_family(count_table):
     table=pd.read_csv(count_table, sep="\t", header=0)
     table_data=table.drop(columns=["Species"])
 
-    nb_species=list(range(table.shape[0]+1)) #compte le nombre total d'espéces
-    species_count=(table_data>0).sum(axis=0) #compte le nobre d'espèce par famille
+    nb_species=list(range(table.shape[0]+1)) #compte le nombre total d'espèces
+    species_count=(table_data>0).sum(axis=0) #compte le nombre d'espèces par famille
     nb_families=len(species_count)
 
     percentages=[]
