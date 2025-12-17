@@ -197,7 +197,7 @@ Les chemins d’entrée/sortie sont définis en début de script. Le script se v
   - DENIAU Martin - martin.deniau@etu.univ-lyon1.fr
   - DEQUINCEY Louis - louis.dequincey@etu.univ-lyon1.fr
 - **Maîtres d'Ouvrage** :
-  - BOUSSEAU Bastien (LBBE) - bastien.boussau@univ-lyon1.fr
+  - BOUSSAU Bastien (LBBE) - bastien.boussau@univ-lyon1.fr
   - GERENTON Pierre (LBBE) - pierre.gerenton@univ-lyon1.fr
   - HAUDRY Annabelle (LBBE) - annabelle.haudry@univ-lyon1.fr
 - **Responsable Pédagogique** :
