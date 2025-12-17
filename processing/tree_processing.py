@@ -234,20 +234,16 @@ def standardize_species_name(name: str):
     return name
 
 
-def standardize_csv(input_csv, output_csv):
+def standardize_csv(tree, output_csv):
     """
-    Standardise un fichier csv contenant des noms d'espèces.
-    Un nouveau fichier standardisé est crée temporairement.
+    Standardise les noms d'espèces retrouvées.
+    Un nouveau fichier standardisé est crée avec les phénotypes des espèces retrouvées.
     """
-    with open(input_csv, newline="") as infile, open(
-        output_csv, "w", newline=""
-    ) as outfile:
-        reader = csv.reader(infile)
-        writer = csv.writer(outfile)
-        for row in reader:
-            if row:
-                row[0] = standardize_species_name(row[0])
-                writer.writerow(row)
+    with open(output_csv, "w", newline="") as outfile:
+        for leaf in tree:
+            name = standardize_species_name(leaf.name)
+            pheno = leaf.props["Trait"]
+            outfile.write(f"{name},{pheno}\n")
 
 
 def process_phylo_tree(
@@ -306,7 +302,7 @@ def process_phylo_tree(
                 dump(t, f, parser=parser)
         # f.write(write_newick(t, annotate) + ";\n")
         # t.write(export_path, parser=1)
-        standardize_csv(phenotypes_path, f"standardized_phenotypes.csv")
+        standardize_csv(t, f"standardized_phenotypes.csv")
 
     return t
 
