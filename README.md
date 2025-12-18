@@ -40,6 +40,26 @@ Installez-les avec :
 pip install -r pip-requirements.txt
 ```
 
+### Dépendances R
+
+Liste des dépendances R :
+
+- ggplot2
+- carData
+- car
+- BiocManager
+- mixOmics
+- phylolm
+- ape
+
+**Exemple d'installation :**
+
+Lancez la commande suivante sur R:
+
+```R
+install.packages("<nom_du_package>")
+```
+
 ---
 
 ## Scripts Python
