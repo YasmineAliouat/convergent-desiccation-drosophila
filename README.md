@@ -54,7 +54,7 @@ Liste des dépendances R :
 
 **Exemple d'installation :**
 
-Lancez la commande suivante sur R:
+Lancez la commande suivante sur R :
 
 ```R
 install.packages("<nom_du_package>")
@@ -291,11 +291,11 @@ Pipeline complet pour l’analyse des familles de gènes :
 **Utilisation :**
 
 ```bash
-./approche_paralogue.sh <sequences_dir> <phenotypes.tsv> <tree_file>
+./approche_paralogue.sh <sequences_dir> <phenotypes_file> <tree_file>
 ```
 
 - `<sequences_dir>` : répertoire contenant les fichiers d’alignements multiples au format FASTA.
-- `<phenotypes.tsv>` : fichier de phénotypes (format TSV) contenant obligatoirement les colonnes `species` et `phenotype`.
+- `<phenotypes.tsv>` : fichier de phénotypes.
 - `<tree_file>` : arbre phylogénétique des espèces.
 
 ---
