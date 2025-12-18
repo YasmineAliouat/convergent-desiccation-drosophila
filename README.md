@@ -13,7 +13,7 @@ Ce dépôt contient un ensemble de scripts pour le traitement de séquences orth
 - [Installation des dépendances](#installation-des-dépendances)
 - [Scripts Python](#scripts-python)
 - [Scripts Bash](#scripts-bash)
-- [Script R](#script-r)
+- [Scripts R](#scripts-r)
 - [Exécution des pipelines](#exécution-des-pipelines)
 
 ---
@@ -21,6 +21,12 @@ Ce dépôt contient un ensemble de scripts pour le traitement de séquences orth
 ## Installation des dépendances
 
 Ce projet nécessite l’installation de dépendances système (via APT) et Python (via pip).
+
+### Pelican
+
+L'analyse de séquences orthologues nécessite l'installation de l'outil Pelican. Les informations relatives à son installation peuvent-être retrouvés sur le dépôt dédié :
+
+https://gitlab.in2p3.fr/phoogle/pelican
 
 ### Dépendances système (APT)
 
@@ -90,7 +96,7 @@ python tree_processing.py -t <arbre.nwk> -p <phenotypes.csv/tsv> -o <arbre_sorti
 ```
 
 - `-t` : arbre phylogénétique d’entrée.
-- `-p` : fichier de phénotypes (CSV ou TSV).
+- `-p` : fichier de phénotypes sans header (CSV ou TSV).
 - `-o` : chemin de sortie pour l’arbre traité.
 - `--annotate` : ajoute les phénotypes aux feuilles.
 - `--internal` : nomme les nœuds internes.
@@ -239,7 +245,7 @@ Pipeline complet pour l’analyse qualitative :
 ```
 
 **Remarque**
-Le dossier des séquences doit se trouver à la racine du projet et tous les fichiers donnés par un chemin relatif.
+Le dossier des séquences doit se trouver à la racine du projet et tous les fichiers donnés par un chemin relatif. Aussi, les phénotypes doivent être fournis dans un fichier CSV/TSV sans header.
 
 ---
 
@@ -260,7 +266,7 @@ Pipeline complet pour l’analyse quantitative :
 ```
 
 **Remarque**
-Le dossier des séquences doit se trouver à la racine du projet et tous les fichiers donnés par un chemin relatif.
+Le dossier des séquences doit se trouver à la racine du projet et tous les fichiers donnés par un chemin relatif. Aussi, les phénotypes doivent être founris dans un fichier CSV/TSV sans header.
 
 ---
 
@@ -295,12 +301,12 @@ Pipeline complet pour l’analyse des familles de gènes :
 ```
 
 - `<sequences_dir>` : répertoire contenant les fichiers d’alignements multiples au format FASTA.
-- `<phenotypes.tsv>` : fichier de phénotypes.
+- `<phenotypes.tsv>` : fichier de phénotypes au format CSV/TSV sans header.
 - `<tree_file>` : arbre phylogénétique des espèces.
 
 ---
 
-## Script R
+## Scripts R
 
 ### `continuous_asr.R`
 
