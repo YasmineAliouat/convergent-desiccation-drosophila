@@ -114,6 +114,61 @@ choix = quantiPhenoChoice("fichier.csv", isheader=True, sexe="female")
 
 ---
 
+### `processing_pelican_results.py`
+
+Ce script permet d’analyser et de visualiser les résultats concaténés de Pelican, ainsi que d’extraire les meilleurs gènes associés aux familles d’intérêt.
+
+#### Fonctionnalités principales
+
+- **Visualisation** : Génère un graphique montrant le nombre cumulatif de familles et de gènes en fonction du nombre de sites analysés, ainsi que la distribution des p-values (échelle logarithmique).
+- **Extraction** : Produit une liste des meilleurs gènes à partir des familles les plus fréquentes ou ayant les meilleures p-values, selon vos critères.
+
+#### Utilisation
+
+Le script propose deux sous-commandes : `plot` et `genes`.
+
+**Générer un graphique de synthèse :**
+
+Utilisez la sous-commande `plot` pour créer un graphique à partir d’un fichier de résultats Pelican concaténé et d’un fichier de mapping famille/gène.
+
+Arguments principaux :
+
+- `-i` ou `--input` : fichier de résultats Pelican concaténé (trié par p-value)
+- `-m` ou `--mapping` : fichier TSV de correspondance famille/gène
+- `-o` ou `--output` : nom du fichier image de sortie (par défaut : output.png)
+- `-n` ou `--nsites` : nombre de sites à visualiser (défaut : 20 000)
+- `-c` ou `--col` : indice de la colonne contenant la p-value (4 pour analyse quantitative, 5 pour analyse qualitative)
+
+Exemple :
+
+```
+python processing_pelican_results.py plot -i concat_pelican.tsv -m fam_gene_mapping.tsv -o synthese.png -n 10000 -c 4
+```
+
+**Extraire les meilleurs gènes :**
+
+Utilisez la sous-commande `genes` pour générer une liste des meilleurs gènes selon la fréquence ou la p-value.
+
+Arguments principaux :
+
+- `-i` ou `--input` : fichier de résultats Pelican concaténé (trié par p-value)
+- `-m` ou `--mapping` : fichier TSV de correspondance famille/gène
+- `-o` ou `--outname` : nom de base du fichier de sortie (dans le dossier freqgenes/)
+- `-d` ou `--mode` : méthode de sélection des familles (`freq` pour fréquence, `pval` pour p-value)
+- `-t` ou `--threshold` : nombre de meilleurs sites à considérer (0 = tous)
+- `--top` : nombre de familles à garder (défaut : 50)
+- `--pval-col` : indice de la colonne p-value (4 pour analyse quantitative, 5 pour analyse qualitative)
+
+Exemple :
+
+```
+python processing_pelican_results.py genes -i concat_pelican.tsv -m fam_gene_mapping.tsv -o top_genes -d pval -t 100 --top 30 --pval-col 4
+```
+
+Le fichier de sortie sera créé dans le dossier `freqgenes/`.
+
+---
+
 ### `count_table.py`
 
 Ce script permet de construire et exporter un tableau de comptage des copies de gènes, par espèce et par famille, à partir d’un répertoire d’alignements multiples au format FASTA. Il identifie les espèces à partir des en-têtes, agrège le nombre de séquences par famille de gènes et produit un fichier TSV prêt à être utilisé dans des analyses comparatives ou statistiques.
@@ -125,10 +180,10 @@ python count_table.py <input_dir> <output_table.tsv>
 ```
 
 - `<input_dir>` : répertoire contenant les fichiers d’alignements multiples au format FASTA.
-- `<output_table.tsv>` : fichier de sortie. 
+- `<output_table.tsv>` : fichier de sortie.
 
 **Remarque :**
-Le répertoire d'entrée ne doit contenir que des fichiers d'alignements. Les sous-répertoires sont ignorés. 
+Le répertoire d'entrée ne doit contenir que des fichiers d'alignements. Les sous-répertoires sont ignorés.
 
 ---
 
@@ -226,7 +281,7 @@ Concatène les résultats Pelican de plusieurs alignements, filtre selon certain
 Pipeline complet pour l’analyse des familles de gènes :
 
 1. Élagage et annotation de l’arbre phylogénétique.
-2. Génération du tableau de comptage des copies de gènes par espèce et par famille à partir des alignements FASTA. 
+2. Génération du tableau de comptage des copies de gènes par espèce et par famille à partir des alignements FASTA.
 3. Filtrage du tableau de comptage selon les espèces d’intérêt et un seuil minimal de présence par famille.
 4. Application d’un modèle linéaire phylogénétique pour tester l’association entre familles de gènes et phénotypes.
 5. Vérification des conditions statistiques (normalité et homoscédasticité) des données.
@@ -238,6 +293,7 @@ Pipeline complet pour l’analyse des familles de gènes :
 ```bash
 ./approche_paralogue.sh <sequences_dir> <phenotypes.tsv> <tree_file>
 ```
+
 - `<sequences_dir>` : répertoire contenant les fichiers d’alignements multiples au format FASTA.
 - `<phenotypes.tsv>` : fichier de phénotypes (format TSV) contenant obligatoirement les colonnes `species` et `phenotype`.
 - `<tree_file>` : arbre phylogénétique des espèces.
@@ -326,6 +382,7 @@ Rscript phylolm_analysis.R <counts.tsv> <tree.nhx> <pheno.tsv> <out_dir>
 ---
 
 ### `PLSDA.R`
+
 Ce script réalise une analyse PLS-DA afin d’identifier les familles de gènes discriminantes associées à un phénotype qualitatif. La méthode maximise la covariance entre le phénotype et les données de comptage, sans prendre en compte la phylogénie. Le script inclut une validation croisée pour évaluer les performances du modèle, génère des visualisations des individus, extrait les variables les plus contributives à la première composante et sauvegarde l’ensemble des résultats.
 
 **Utilisation :**
@@ -337,7 +394,6 @@ Rscript PLSDA.R <counts.tsv> <pheno.tsv> <out_dir>
 - `<counts.tsv>` : tableau de comptage des familles de gènes (format TSV).
 - `<pheno.tsv>` : fichier des phénotypes (format TSV) contenant obligatoirement les colonnes "species" (noms des espèces) et "phenotype" (phénotype associé).
 - `<out_dir>` : rèpertoire de sortie.
-
 
 ## Exécution des pipelines
 
