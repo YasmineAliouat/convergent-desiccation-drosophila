@@ -11,6 +11,7 @@ if (length(args) < 3) {
 counts_file <- args[1]
 pheno_file  <- args[2]
 out_dir     <- args[3]
+
 if (!all(sapply(counts, is.numeric))) {
   stop("La table de comptage doit contenir uniquement des valeurs numériques.")
 }
@@ -21,15 +22,15 @@ if (!dir.exists(out_dir)) {
 
 
 ## Read data
-counts <- read.table(counts_file,
-                     header = TRUE,
-                     sep = "\t", stringsAsFactors = FALSE,
-                     row.names = 1
+counts <- read.table(counts_file,header = TRUE, sep = "\t", stringsAsFactors = FALSE, row.names = 1
 ) 
 
 df <- read.table(pheno_file, sep = "\t", header = TRUE, stringsAsFactors = FALSE)
-phenos.names <- df$species
-phenos <- factor(df$phenotype)
+if (!all(c("phenos","Species") %in% colnames(df))){
+  stop("le fichier des phénotypes doit contenir les colonnes 'phenos' et 'Species'")
+}
+phenos.names <- df$Species
+phenos <- factor(df$phenos)
 names(phenos) <- phenos.names
 
 missing_in_counts <- setdiff(names(phenos), rownames(counts))

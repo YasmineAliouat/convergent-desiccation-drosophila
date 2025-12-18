@@ -32,9 +32,11 @@ counts <- read.table(
 tree <- read.tree(tree_file)
 
 df <- read.table(pheno_file, header = TRUE, sep = "\t")
-
-phenos <- factor(df$phenotype)
-names(phenos) <- df$species 
+if (!all(c("phenos","Species") %in% colnames(df))){
+  stop("df doit contenir les colonnes 'phenos' et 'Species'")
+}
+phenos <- factor(df$phenos)
+names(phenos) <- df$Species 
 
 
 ## Conditions d'application de base 
