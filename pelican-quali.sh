@@ -24,7 +24,7 @@ fi
 
 python processing/sequence_processing.py -s $SEQUENCES -e $ESPECES
 
-./asr.sh $TREE $ESPECES
+./processing/quali_asr.sh $TREE $ESPECES
 
 if [ ! -d pruned_trees ]; then
   mkdir pruned_trees/
@@ -43,7 +43,7 @@ for file in "$SEQUENCES"/*; do
   if [ ! -d "pelican_results/results_${file_no_ext}" ]; then
     python processing/tree_processing.py -t asr_tree.nhx -p "asr_results.tsv" -f "species_list_filtered_${SEQUENCES}_${csv_no_ext}/list_filtered_${file##*/}" --annotate -o "pruned_trees/tree_${file##*/}"
     pelican scan discrete --alignment "filtered_${SEQUENCES}_${csv_no_ext}/filtered_${file##*/}" --alphabet AA --tree "pruned_trees/tree_${file##*/}" -o "pelican_results/results_${file_no_ext}"
-    count=$(ls pelicant_results | wc -l)
+    count=$(ls pelican_results | wc -l)
     echo "${count} / ${files_to_process}"
   fi
 done

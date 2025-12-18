@@ -23,14 +23,16 @@ if [ ! -f "$PHENO_FILE" ]; then
 fi
 
 # Elagage de l'arbre
-python processing/tree_processing.py -t "$TREE_FILE" -p $PHENO_FILE -o pruned_tree.nwk
+python processing/tree_processing.py -t "$TREE_FILE" -p $PHENO_FILE -o pruned_tree.nwk --annotate
 if [ $? -ne 0 ]; then
     echo "Error: Tree pruning failed."
     exit 1
 fi
 
+echo 'id,state' > standardized_phenotypes_with_header.csv && cat standardized_phenotypes.csv >> standardized_phenotypes_with_header.csv
+
 # ASR avec PASTML : sortie -> fichier csv avec les phénotypes imputés
-pastml --tree pruned_tree.nwk --data standardized_phenotypes.csv --columns state --prediction_method MAP -o asr_results.tsv --data_sep ,
+pastml --tree pruned_tree.nwk --data standardized_phenotypes_with_header.csv --columns state --prediction_method MAP -o asr_results.tsv --data_sep ,
 if [ $? -ne 0 ]; then
     echo "Error: PastML failed."
     exit 1

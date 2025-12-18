@@ -45,7 +45,7 @@ for file in "$SEQUENCES"/*; do
   if [ ! -d "pelican_quanti_results/results_${file_no_ext}" ]; then
     python processing/tree_processing.py -t quanti_pruned.nwk -p "results/asr_results.tsv" -f "species_list_filtered_${SEQUENCES}_${csv_no_ext}/list_filtered_${file##*/}" --annotate -o "pruned_trees/tree_${file##*/}"
     pelican scan continuous --alignment "filtered_${SEQUENCES}_${csv_no_ext}/filtered_${file##*/}" --alphabet AA --tree "pruned_trees/tree_${file##*/}" -o "pelican_quanti_results/results_${file_no_ext}"
-    count=$(ls pelicant_results | wc -l)#
+    count=$(ls pelican_results | wc -l)#
     echo "${count} / ${files_to_process}"
   fi
 done

@@ -156,7 +156,7 @@ def annotate_nodes(
             node.props["Trait"] = pheno
             nstyle = NodeStyle()
             nstyle["fgcolor"] = c
-            nstyle["size"] = 8
+            nstyle["size"] = 10
             node.set_style(nstyle)
     return tree
 
@@ -279,6 +279,7 @@ def process_phylo_tree(
     if annotate:
         phenotypes = load_phenotypes(phenotypes_path)
         t = annotate_nodes(t, phenotypes, colors, internal)
+        t = set_internal_node_styles(t)
     if internal:
         t = name_internal_nodes(t)
 
