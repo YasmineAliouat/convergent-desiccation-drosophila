@@ -325,7 +325,7 @@ Rscript PLSDA.R <counts.tsv> <pheno.tsv> <out_dir>
   Utilisez `pelican-quali.sh` avec vos dossiers de séquences, fichier d’espèces et arbre.
 - Pour une analyse quantitative (phénotypes continus) :  
   Utilisez `pelican-quanti.sh` avec les mêmes paramètres.
-- Pour une analyse des familles de gènes :
+- Pour une analyse des familles de gènes :  
   Utilisez `approche_paralogue.sh` avec un dossier contenant les séquences, un fichier d’espèces et l'arbre phylogénétique.
 
 ---
