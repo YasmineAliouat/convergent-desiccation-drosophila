@@ -31,12 +31,12 @@ echo "Generated Count Table."
 python filters/execute_filter.py --phenotypes $PHENO --count_table count_table.tsv --nb_species 20 --output_filter_name filtered_names.tsv --output_hist hist_nb_species.png --output_filter_nb_species filtered_final.tsv
 echo "Filtered Count Table."
 
-Rscript phylolm_transformation.R filtered_final.tsv $TREE $PHENO para_results/ 
+Rscript statistics/phylolm_transformation.R filtered_final.tsv $TREE $PHENO para_results/ 
 
-Rscript shapiro+levene.R filtered_final.tsv $TREE $PHENO para_results/ 
+Rscript statistics/shapiro+levene.R filtered_final.tsv $TREE $PHENO para_results/ 
 
-Rscript fisher.R filtered_final.tsv $TREE $PHENO para_results/ 
+Rscript statistics/fisher.R filtered_final.tsv $TREE $PHENO para_results/ 
 
-Rscript wilcoxon.R filtered_final.tsv $TREE $PHENO para_results/
+Rscript statistics/wilcoxon.R filtered_final.tsv $TREE $PHENO para_results/
 
-Rscript PLSDA.R filtered_final.tsv $TREE $PHENO para_results/ 
+Rscript statistics/PLSDA.R filtered_final.tsv $TREE $PHENO para_results/ 
